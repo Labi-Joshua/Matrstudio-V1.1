@@ -16,7 +16,7 @@ const vars = Object.fromEntries(
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
 );
 const wrangler = (sql) =>
-  execFileSync("npx", ["wrangler", "d1", "execute", "matr-d1", "--local", "--json", "--command", sql], {
+  execFileSync("npx", ["wrangler", "d1", "execute", "matr-d1", "--local", "--json", "--command", `"${sql}"`], {
     cwd: dir,
     shell: true,
     encoding: "utf8",

@@ -214,6 +214,7 @@ describe("resources", () => {
     expect(page2.json.items).toHaveLength(1);
     expect(page2.json.nextCursor).toBeNull();
     expect((await call("/resources?type=video")).json.items).toHaveLength(1);
+    expect((await call("/resources?type=all&status=live")).json.items).toHaveLength(3);
     expect((await call("/resources?q=colo")).json.items[0].title).toBe("Colour");
     expect((await call("/resources?level=advanced")).json.items).toHaveLength(1);
     expect((await call("/resources?q=%25")).json.items).toHaveLength(0);
@@ -849,7 +850,9 @@ describe("settings", () => {
       body: { mode: "move", into: "topic-brand" },
     });
     expect(moved.status).toBe(200);
-    expect((await call("/resources")).json.items.every((r: J) => r.topicSlug === "brand")).toBe(true);
+    expect((await call("/resources")).json.items.every((r: J) => r.topicSlug === "brand")).toBe(
+      true,
+    );
     expect(
       (await call("/settings/taxonomy/topic-seo", { method: "PATCH", body: { name: "Search" } }))
         .json.item.name,

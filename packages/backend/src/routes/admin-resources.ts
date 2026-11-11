@@ -92,7 +92,7 @@ adminResources.get("/", requireAdmin("resources", "view"), async (c) => {
     where.push("r.status = ?");
     binds.push(status);
   } else if (status !== "all") where.push("r.status <> 'retired'");
-  if (q.type) {
+  if (q.type && q.type !== "all") {
     where.push("r.type = ?");
     binds.push(q.type.slice(0, 40));
   }

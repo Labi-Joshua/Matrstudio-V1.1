@@ -92,7 +92,7 @@ adminDashboard.get("/", requireAdmin("dashboard", "view"), async (c) => {
     attention.push({
       key: "submissions_over_5_days",
       count: subsLate,
-      href: "/review/submissions",
+      href: "/review",
     });
   if (requestsLate)
     attention.push({ key: "requests_overdue", count: requestsLate, href: "/support?overdue=1" });
@@ -176,6 +176,7 @@ adminDashboard.get("/", requireAdmin("dashboard", "view"), async (c) => {
     kind: string;
     title: string;
     meta: string | null;
+    overdue: boolean;
     createdAt: string;
     href: string;
   };
@@ -192,24 +193,33 @@ adminDashboard.get("/", requireAdmin("dashboard", "view"), async (c) => {
         kind: "submission",
         title: s.title ?? new URL(s.url).hostname,
         meta: null,
+        overdue: now - s.created_at > 5 * DAY,
         createdAt: iso(s.created_at),
-        href: `/review/submissions/detail?id=${s.id}`,
+        href: `/review/submission?id=${encodeURIComponent(s.id)}`,
       });
   }
   if (maySupport && variant !== "curator") {
     const t = await db
       .prepare(
-        "SELECT id, subject, category, created_at FROM support_tickets WHERE status = 'open' ORDER BY created_at LIMIT 5",
+        "SELECT id, subject, category, created_at, due_at, first_reply_at FROM support_tickets WHERE status = 'open' ORDER BY created_at LIMIT 5",
       )
-      .all<{ id: string; subject: string; category: string | null; created_at: number }>();
+      .all<{
+        id: string;
+        subject: string;
+        category: string | null;
+        created_at: number;
+        due_at: number | null;
+        first_reply_at: number | null;
+      }>();
     for (const r of t.results)
       queue.push({
         id: r.id,
         kind: "help_request",
         title: r.subject,
         meta: r.category,
+        overdue: r.first_reply_at === null && r.due_at !== null && r.due_at < now,
         createdAt: iso(r.created_at),
-        href: `/support/detail?id=${r.id}`,
+        href: `/support?id=${encodeURIComponent(r.id)}`,
       });
   }
   queue.sort((a, b) => a.createdAt.localeCompare(b.createdAt));

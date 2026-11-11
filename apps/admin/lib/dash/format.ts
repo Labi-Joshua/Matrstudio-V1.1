@@ -16,6 +16,8 @@ export function formatMinutes(total: number): string {
 export const formatPercent = (n: number): string => `${Math.round(n)}%`;
 
 export function formatStatValue(stat: Pick<Stat, "value" | "unit">): string {
+  if (stat.value === null) return "—";
+  if (stat.unit === "decimal") return String(Math.round(stat.value * 10) / 10);
   if (stat.unit === "percent") return formatPercent(stat.value);
   if (stat.unit === "minutes") return formatMinutes(stat.value);
   return formatCount(stat.value);
@@ -27,7 +29,7 @@ const trim = (n: number) => String(Math.round(n * 10) / 10);
 
 /** The chip beside a stat: "+12%", "-2", "+5 pts", "-20m"; undefined when there is nothing to compare. */
 export function computeDelta(stat: Stat): Delta | undefined {
-  if (stat.previous === null) return undefined;
+  if (stat.previous === null || stat.value === null) return undefined;
   const diff = stat.value - stat.previous;
   const dir = diff > 0 ? "up" : "down";
   let body: string;

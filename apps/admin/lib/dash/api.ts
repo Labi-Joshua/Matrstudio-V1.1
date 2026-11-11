@@ -1,5 +1,12 @@
 /** Calls for the dashboard and metrics screens (spec D). Paths are relative to /api/admin. */
-import { type ApiResult, adminRequest, ignoreBody, networkFailure, normaliseFailure } from "../api";
+import {
+  type ApiResult,
+  adminRequest,
+  ignoreBody,
+  networkFailure,
+  normaliseFailure,
+  reportFailure,
+} from "../api";
 import {
   parseDashboard,
   parseEmails,
@@ -75,7 +82,9 @@ export async function exportMetrics(tab: MetricTab, range: DashRange): Promise<A
     } catch {
       body = undefined;
     }
-    return normaliseFailure(response.status, body, response.headers.get("retry-after"));
+    return reportFailure(
+      normaliseFailure(response.status, body, response.headers.get("retry-after")),
+    );
   }
   const blob = await response.blob();
   const disposition = response.headers.get("content-disposition") ?? "";

@@ -16,12 +16,15 @@ export const LEVEL_OPTIONS: { value: Level; label: string }[] = [
   { value: "all", label: "All levels" },
 ];
 
-/** Topics are managed in Settings (taxonomy); until that screen ships these are the seeded ones. */
+/** The nine topics the API seeds (names as the API returns them). Topics added in Settings are not listed here yet. */
 export const TOPIC_OPTIONS = [
-  "UI and UX",
+  "UI/UX",
   "Brand",
-  "Design systems",
   "Product",
+  "SEO",
+  "Social media design",
+  "Design systems",
+  "Dev handoff",
   "Motion",
   "Research",
 ];

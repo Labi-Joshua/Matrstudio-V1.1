@@ -7,13 +7,21 @@ import { formatCount, lastSearched } from "../../lib/dash/format";
 import type { LibraryMetrics, TopItem } from "../../lib/dash/types";
 import { BarRows, BarRowsSkeleton } from "./bar-rows";
 import { MetricsTabPage } from "./metrics-page";
-import { TD, TH, TableShell, TableSkeleton } from "./table";
+import { TableShell, TableSkeleton, TD, TH } from "./table";
 import { Bar, Card, CardHeader, EmptyNote, FOCUS, LINK_ACCENT } from "./ui";
 
 const isEmpty = (d: LibraryMetrics) =>
   d.mostOpened.length === 0 && d.mostSaved.length === 0 && d.noResults.length === 0;
 
-function TopCard({ title, items }: { title: string; items: TopItem[] }) {
+function TopCard({
+  title,
+  items,
+  recorded = true,
+}: {
+  title: string;
+  items: TopItem[];
+  recorded?: boolean;
+}) {
   return (
     <Card label={title}>
       <CardHeader
@@ -26,7 +34,9 @@ function TopCard({ title, items }: { title: string; items: TopItem[] }) {
       />
       {items.length === 0 ? (
         <p className="py-6 text-center text-[13px] text-text-secondary">
-          Nothing yet for this range.
+          {recorded
+            ? "Nothing yet for this range."
+            : "Not recorded yet. Opens will show here once the learner app reports them."}
         </p>
       ) : (
         <BarRows
@@ -46,9 +56,11 @@ function TopCard({ title, items }: { title: string; items: TopItem[] }) {
 
 function NoResults({
   rows,
+  recorded,
   onChange,
 }: {
   rows: LibraryMetrics["noResults"];
+  recorded: boolean;
   onChange: (next: LibraryMetrics["noResults"]) => void;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -78,8 +90,12 @@ function NoResults({
         <Card>
           <EmptyNote
             compact
-            title="No empty searches"
-            body="Searches that find nothing show up here."
+            title={recorded ? "No empty searches" : "Not recorded yet"}
+            body={
+              recorded
+                ? "Searches that find nothing show up here."
+                : "The learner app searches in the browser, so empty searches are not logged yet."
+            }
           />
         </Card>
       ) : (
@@ -159,11 +175,12 @@ export function LibraryView() {
       {(data, _range, remote) => (
         <>
           <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-            <TopCard title="Most opened" items={data.mostOpened} />
+            <TopCard title="Most opened" items={data.mostOpened} recorded={data.openedRecorded} />
             <TopCard title="Most saved" items={data.mostSaved} />
           </div>
           <NoResults
             rows={data.noResults}
+            recorded={data.searchesRecorded}
             onChange={(noResults) => remote.setData({ ...data, noResults })}
           />
         </>

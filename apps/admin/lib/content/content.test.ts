@@ -77,8 +77,8 @@ describe("format", () => {
     expect(savedAgo(null, t)).toBe("not saved yet");
   });
   it("builds query strings without empty or all values", () => {
-    expect(queryString({ tab: "all", q: "", type: undefined, topic: "UI and UX" })).toBe(
-      "?tab=all&topic=UI+and+UX",
+    expect(queryString({ tab: "all", q: "", type: undefined, topic: "UI/UX" })).toBe(
+      "?tab=all&topic=UI%2FUX",
     );
     expect(queryString({})).toBe("");
   });

@@ -5,13 +5,15 @@ import { getDashboard } from "../../lib/dash/api";
 import { useRange, useRemote, useSkeletonGate, withRange } from "../../lib/dash/hooks";
 import { type DashRange, previousLabel, rangeLabel, rangeQuery } from "../../lib/dash/range";
 import type { Dashboard } from "../../lib/dash/types";
+import { useAdminSession } from "../../lib/session/provider";
+import { firstName } from "../../lib/session/types";
 import {
   AttentionBar,
+  activityRows,
   ListPanel,
   PanelSkeleton,
-  type Row,
-  activityRows,
   queueRows,
+  type Row,
 } from "./dashboard-parts";
 import { DateRangeMenu } from "./date-range";
 import { ChartSkeleton, LineChart } from "./line-chart";
@@ -24,12 +26,12 @@ function greeting(name: string | null, now = new Date()): string {
   return `Good ${part}${name ? `, ${name}` : ""}.`;
 }
 
-function subtitleOf(data: Dashboard | undefined): string {
+function subtitleOf(data: Dashboard | undefined, name: string): string {
   if (!data) return "Here’s what needs attention.";
   if (data.firstTime) {
     return "Welcome to Matr Studio Admin. Numbers appear here once learners start using the platform.";
   }
-  return data.headline ?? `${greeting(data.firstName)} Here’s what needs attention.`;
+  return data.headline ?? `${greeting(data.firstName ?? name)} Here’s what needs attention.`;
 }
 
 const METRICS_LINK: Record<Dashboard["variant"], string> = {
@@ -79,14 +81,14 @@ function DashboardBody({ data, range }: { data: Dashboard; range: DashRange }) {
         title="Accounts that may need help"
         rows={data.atRisk.map((a) => ({
           key: a.id,
-          title: a.email,
+          title: a.name,
           sub: a.reason,
           href: a.href,
           action: "Open",
         }))}
         seeAll={{ href: "/users" }}
         emptyTitle="No accounts need help"
-        emptyBody="Unconfirmed or locked accounts show up here."
+        emptyBody="Learners who go quiet or never confirm their email show up here."
       />,
     );
   }
@@ -117,7 +119,7 @@ function DashboardBody({ data, range }: { data: Dashboard; range: DashRange }) {
           title={data.queueTitle}
           rows={queueRows(data.queue)}
           seeAll={{
-            href: data.variant === "support" ? "/support" : "/review/submissions",
+            href: data.variant === "support" ? "/support" : "/review",
           }}
           emptyTitle="Nothing waiting"
           emptyBody="Submissions and help requests show up here."
@@ -154,16 +156,17 @@ function DashboardSkeleton() {
 }
 
 export function DashboardPage() {
+  const { me } = useAdminSession();
   const { range, ready, setRange } = useRange();
   const remote = useRemote((signal) => getDashboard(range, signal), rangeQuery(range), ready);
   const showSkeleton = useSkeletonGate(remote.status === "loading");
   const { data, status } = remote;
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-6 md:px-8 md:py-8">
+    <div className="flex flex-col gap-4">
       <PageHeader
         title="Dashboard"
-        subtitle={subtitleOf(status === "error" ? undefined : data)}
+        subtitle={subtitleOf(status === "error" ? undefined : data, firstName(me))}
         actions={<DateRangeMenu range={range} onChange={setRange} />}
       />
       {status === "error" ? (

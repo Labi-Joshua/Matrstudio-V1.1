@@ -7,10 +7,10 @@ import { formatCount, percentOf } from "../../lib/dash/format";
 import { useRange, useRemote, useSkeletonGate, withRange } from "../../lib/dash/hooks";
 import { rangeLabel, rangeQuery } from "../../lib/dash/range";
 import { BarRows, BarRowsSkeleton } from "./bar-rows";
+import { DateRangeMenu } from "./date-range";
 import { ArrowLeftIcon, ChartIcon, ClockIcon, SlidersIcon } from "./icons";
 import { StatGrid, StatGridSkeleton } from "./stats";
 import { Bar, Card, CardHeader, EmptyNote, ErrorPanel, FOCUS, PageHeader, Status } from "./ui";
-import { DateRangeMenu } from "./date-range";
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -105,12 +105,6 @@ export function PathDetailView() {
                   {drop.note ? ` ${drop.note}` : ""}
                 </span>
               </p>
-              <Link
-                href={`/paths/detail?id=${encodeURIComponent(data.id)}&lesson=${drop.lesson}`}
-                className={`rounded font-medium text-primary-text hover:underline ${FOCUS}`}
-              >
-                Open lesson {drop.lesson}
-              </Link>
             </div>
           ) : null}
         </Card>
@@ -119,7 +113,7 @@ export function PathDetailView() {
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-6 md:px-8 md:py-8">
+    <div className="flex flex-col gap-4">
       {back}
       <PageHeader
         title={data?.title ?? "Path metrics"}
@@ -137,15 +131,6 @@ export function PathDetailView() {
         actions={
           <>
             <DateRangeMenu range={range} onChange={setRange} />
-            {id ? (
-              <Link
-                href={`/paths/detail?id=${encodeURIComponent(id)}`}
-                className={`inline-flex h-10 items-center gap-2 rounded-xl bg-ink px-4 text-[14px] leading-5 text-bg-base ${FOCUS}`}
-              >
-                <SlidersIcon />
-                Open in path editor
-              </Link>
-            ) : null}
           </>
         }
       />

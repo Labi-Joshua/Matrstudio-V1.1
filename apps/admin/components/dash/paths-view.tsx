@@ -7,7 +7,7 @@ import { withRange } from "../../lib/dash/hooks";
 import type { PathsMetrics } from "../../lib/dash/types";
 import { CheckIcon } from "./icons";
 import { MetricsTabPage } from "./metrics-page";
-import { TD, TH, TableShell, TableSkeleton } from "./table";
+import { TableShell, TableSkeleton, TD, TH } from "./table";
 import { FOCUS, LINK_ACCENT } from "./ui";
 
 /** Below this completion rate a path is flagged. */
@@ -68,12 +68,14 @@ export function PathsView() {
               <th scope="row" className={`${TD} text-left font-normal`}>
                 <span className="block">{row.title}</span>
                 <span className="block text-[12px] leading-4 text-text-secondary">
-                  {row.lessons} {row.lessons === 1 ? "lesson" : "lessons"}
+                  {row.lessons > 0
+                    ? `${row.lessons} ${row.lessons === 1 ? "lesson" : "lessons"}`
+                    : row.id}
                 </span>
               </th>
               <td className={TD}>{formatCount(row.started)}</td>
               <td className={TD}>
-                <CompletionChip rate={row.completionRate} />
+                {row.completionRate === null ? "—" : <CompletionChip rate={row.completionRate} />}
               </td>
               <td className={TD}>
                 {row.avgMinutes === null ? "—" : formatMinutes(row.avgMinutes)}
@@ -81,7 +83,7 @@ export function PathsView() {
               <td className={TD}>
                 {row.dropLesson === null
                   ? "—"
-                  : `Lesson ${row.dropLesson}${row.dropPct === null ? "" : ` · −${Math.round(row.dropPct)}%`}`}
+                  : `${row.dropLesson}${row.dropLearners === null ? "" : ` · ${row.dropLearners} stopped`}`}
               </td>
               <td className={`${TD} text-right`}>
                 <Link

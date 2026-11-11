@@ -48,7 +48,14 @@ const LABEL_BY_ROOT: Record<string, string> = {
 const sectionOf = (root: string): NavSection | undefined =>
   NAV_SECTIONS.find((s) => s.items.some((item) => item.href === `/${root}`));
 
-const singular = (label: string) => (label.endsWith("s") ? label.slice(0, -1) : label);
+const SINGULAR: Record<string, string> = {
+  "Roles and permissions": "Role",
+  "Admin team": "Member",
+  "Users and waitlist": "User",
+  "Review queues": "Submission",
+};
+const singular = (label: string) =>
+  SINGULAR[label] ?? (label.endsWith("s") ? label.slice(0, -1) : label);
 
 function labelFor(segment: string, parentLabel: string | undefined, isRoot: boolean): string {
   if (isRoot && LABEL_BY_ROOT[segment]) return LABEL_BY_ROOT[segment];

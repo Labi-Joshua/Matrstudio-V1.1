@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import {
+  exportMetrics,
   METRIC_TABS,
   type MetricTab,
-  TAB_LABEL,
-  exportMetrics,
   saveBlob,
+  TAB_LABEL,
 } from "../../lib/dash/api";
 import { withRange } from "../../lib/dash/hooks";
 import { type DashRange, previousLabel } from "../../lib/dash/range";
@@ -137,7 +137,7 @@ export function MetricsFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 px-4 py-6 md:px-8 md:py-8">
+    <div className="flex flex-col gap-4">
       <PageHeader
         title="Metrics"
         subtitle={`Compared with the ${previousLabel(range)}.`}

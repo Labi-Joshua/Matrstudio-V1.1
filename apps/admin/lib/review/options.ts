@@ -14,15 +14,17 @@ export const LEVEL_OPTIONS = [
   { value: "advanced", label: "Advanced" },
 ];
 
-/** Same topic slugs as the learner catalogue; Settings will own this list later. */
+/** The topic slugs the API seeds. Topics added in Settings are not listed here yet. */
 export const TOPIC_OPTIONS = [
-  { value: "ui-ux", label: "UI and UX" },
+  { value: "ui-ux", label: "UI/UX" },
   { value: "brand", label: "Brand" },
   { value: "product", label: "Product" },
   { value: "seo", label: "SEO" },
   { value: "social-media", label: "Social media design" },
   { value: "design-systems", label: "Design systems" },
   { value: "dev-handoff", label: "Dev handoff" },
+  { value: "motion", label: "Motion" },
+  { value: "research", label: "Research" },
 ];
 
 export const DECLINE_REASONS: { value: DeclineReason; label: string; hint?: string }[] = [

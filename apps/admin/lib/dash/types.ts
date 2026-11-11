@@ -2,12 +2,13 @@
  * Response shapes for GET /api/admin/dashboard and GET /api/admin/metrics/*. Numbers are raw (the
  * UI formats them); comparison with the previous period is computed from `value` and `previous`.
  */
-export type StatUnit = "count" | "percent" | "minutes";
+export type StatUnit = "count" | "decimal" | "percent" | "minutes";
 
 export type Stat = {
   key: string;
   label: string;
-  value: number;
+  /** null when the platform does not record this figure yet. */
+  value: number | null;
   /** Same figure for the previous period; null when there is no earlier data. */
   previous: number | null;
   unit: StatUnit;
@@ -46,7 +47,7 @@ export type ActivityItem = {
   at: string;
   href: string | null;
 };
-export type AtRiskLearner = { id: string; email: string; reason: string; href: string };
+export type AtRiskLearner = { id: string; name: string; reason: string; href: string };
 
 export type Dashboard = {
   variant: "admin" | "curator" | "support";
@@ -73,12 +74,13 @@ export type PathRow = {
   title: string;
   lessons: number;
   started: number;
-  /** 0-100 */
-  completionRate: number;
+  /** 0-100; null when nobody started in the range. */
+  completionRate: number | null;
   avgMinutes: number | null;
-  dropLesson: number | null;
-  /** Share of learners who stop at dropLesson, 0-100. */
-  dropPct: number | null;
+  /** Lesson id (the catalogue is not in the API, so there is no number or title). */
+  dropLesson: string | null;
+
+  dropLearners: number | null;
 };
 export type PathsMetrics = { rows: PathRow[] };
 
@@ -96,6 +98,9 @@ export type PathDetail = {
 export type TopItem = { id: string; title: string; count: number };
 export type NoResultRow = { term: string; count: number; lastAt: string | null };
 export type LibraryMetrics = {
+  /** False when the platform does not record opens or empty searches yet. */
+  openedRecorded: boolean;
+  searchesRecorded: boolean;
   mostOpened: TopItem[];
   mostSaved: TopItem[];
   noResults: NoResultRow[];

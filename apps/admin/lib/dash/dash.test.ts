@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { linePath, niceScale, xAt } from "./chart-math";
 import { addMonths, monthGrid, shiftDay } from "./calendar";
+import { linePath, niceScale, xAt } from "./chart-math";
 import { computeDelta, formatMinutes, formatStatValue, lastSearched, relativeTime } from "./format";
-import { parseDashboard, parseLearners, parsePaths, parseStat } from "./parse";
+import {
+  parseDashboard,
+  parseEmails,
+  parseLearners,
+  parseLibrary,
+  parsePathDetail,
+  parsePaths,
+  parseStat,
+  parseSupport,
+} from "./parse";
 import {
   parseRangeSearch,
   previousLabel,
@@ -132,29 +141,215 @@ describe("chart math", () => {
   });
 });
 
-describe("parsers", () => {
-  it("accepts a dashboard and applies defaults", () => {
-    const d = parseDashboard({
-      variant: "curator",
-      stats: [{ key: "a", label: "A", value: 1, previous: null }],
-      queue: [{ id: "1", kind: "submission", title: "T", meta: "m", href: "/review" }],
-    });
+describe("parsers (real API shapes)", () => {
+  const now = Date.parse("2026-11-11T12:00:00Z");
+  const range = {
+    key: "7d",
+    buckets: Array.from({ length: 7 }, (_, n) => `2026-11-0${n + 4}T00:00:00.000Z`),
+  };
+  it("maps a curator dashboard", () => {
+    const d = parseDashboard(
+      {
+        variant: "curator",
+        range,
+        empty: false,
+        attention: [{ key: "submissions_over_5_days", count: 2, href: "/review" }],
+        stats: [
+          { key: "live_resources", label: "Live resources", value: 4, previous: null },
+          { key: "broken_links", label: "Broken links", value: null, previous: null },
+        ],
+        series: {
+          title: "x",
+          active: { current: [1, 2, 3, 4, 5, 6, 7], previous: [0, 0, 0, 0, 0, 0, 0] },
+        },
+        queue: [
+          {
+            id: "s1",
+            kind: "submission",
+            title: "T",
+            meta: null,
+            overdue: true,
+            createdAt: "2026-11-05T12:00:00Z",
+            href: "/x",
+          },
+        ],
+        noResultSearches: { available: false, items: [] },
+        recentActivity: [],
+        atRisk: [],
+      },
+      now,
+    );
     expect(d?.variant).toBe("curator");
     expect(d?.queueTitle).toBe("Your queue");
     expect(d?.noResultSearches).toBeNull();
-    expect(d?.queue[0]?.overTarget).toBe(false);
+    expect(d?.recentActivity).toBeNull();
+    expect(d?.atRisk).toBeNull();
+    expect(d?.stats[1]?.value).toBeNull();
+    expect(d?.attention[0]?.text).toBe("2 submissions have waited more than 5 days.");
+    expect(d?.series?.labels[0]).toBe("4 Nov");
+    expect(d?.queue[0]).toMatchObject({
+      meta: "Submission · waiting 6 days",
+      overTarget: true,
+      href: "/review/submission?id=s1",
+    });
+  });
+  it("maps the admin dashboard activity and at-risk learners", () => {
+    const d = parseDashboard(
+      {
+        variant: "admin",
+        range,
+        empty: true,
+        attention: [],
+        stats: [
+          { key: "avg_first_reply_hours", label: "x", value: 1.5, previous: 2 },
+          { key: "weird", label: "Weird", value: 1, previous: null },
+        ],
+        series: {
+          title: "t",
+          signups: { current: [0], previous: [0] },
+          active: { current: [1, 1, 1, 1, 1, 1, 1], previous: [1, 1, 1, 1, 1, 1, 1] },
+        },
+        queue: [],
+        recentActivity: [
+          {
+            id: 3,
+            at: "2026-11-11T10:00:00Z",
+            actor: { id: "a", name: "Ada" },
+            action: "admin.role.created",
+            label: "Created a role",
+            target: null,
+          },
+        ],
+        atRisk: [
+          {
+            userId: "u1",
+            name: "Bo",
+            pathSlug: "html-basics",
+            lastActivityAt: "2026-10-20T00:00:00Z",
+            lessonsDone: 2,
+          },
+        ],
+      },
+      now,
+    );
+    expect(d?.firstTime).toBe(true);
+    expect(d?.stats[0]).toMatchObject({ value: 90, previous: 120, unit: "minutes" });
+    expect(d?.stats[1]?.label).toBe("Weird");
+    expect(d?.recentActivity?.[0]).toMatchObject({
+      id: "3",
+      actor: "Ada",
+      action: "created a role",
+    });
+    expect(d?.atRisk?.[0]).toMatchObject({ name: "Bo", href: "/users/detail?id=u1" });
   });
   it("rejects wrong shapes", () => {
     expect(parseDashboard(null)).toBeUndefined();
     expect(parseDashboard({ stats: "no" })).toBeUndefined();
     expect(parseStat({ key: "a", label: "A" })).toBeUndefined();
-    expect(parsePaths({ rows: [{ id: "x" }] })).toBeUndefined();
-    expect(
-      parseLearners({
-        stats: [],
-        funnel: [],
-        weekly: { title: "t", labels: ["a"], current: [1], previous: [] },
-      }),
-    ).toBeUndefined();
+    expect(parsePaths({ paths: [{ slug: "x" }] })).toBeUndefined();
+    expect(parseLearners({ stats: {}, funnel: [] })).toBeUndefined();
+  });
+  it("maps learner and path metrics", () => {
+    const m = (value: number | null, previous: number | null = null) => ({
+      value,
+      previous,
+      deltaPct: null,
+    });
+    const l = parseLearners({
+      range,
+      stats: {
+        weeklyActive: m(3, 2),
+        monthlyActive: m(5),
+        returningLearnersPct: m(40, 30),
+        lessonsPerLearner: m(2.4),
+      },
+      funnel: [
+        { key: "invited", ...m(4) },
+        { key: "created_account", ...m(2) },
+      ],
+      series: {
+        title: "Weekly active learners",
+        current: [1, 2, 3, 4, 5, 6, 7],
+        previous: [0, 0, 0, 0, 0, 0, 0],
+      },
+    });
+    expect(l?.stats.map((x) => x.label)).toEqual([
+      "Weekly active learners",
+      "Monthly active learners",
+      "Returning learners",
+      "Lessons per learner",
+    ]);
+    expect(l?.funnel).toEqual([
+      { label: "Invited", count: 4 },
+      { label: "Created account", count: 2 },
+    ]);
+    expect(formatStatValue(l?.stats[3] ?? stat({}))).toBe("2.4");
+    const p = parsePaths({
+      paths: [
+        {
+          slug: "html-basics",
+          started: m(10),
+          completed: m(4),
+          completionRatePct: m(40),
+          avgHoursToFinish: m(2.5),
+          dropOffLesson: { lessonId: "lesson-3", learners: 2 },
+        },
+      ],
+    });
+    expect(p?.rows[0]).toMatchObject({
+      id: "html-basics",
+      title: "Html basics",
+      avgMinutes: 150,
+      dropLesson: "Lesson 3",
+      dropLearners: 2,
+    });
+    const d = parsePathDetail({
+      slug: "html-basics",
+      stats: {
+        started: m(10),
+        completed: m(4),
+        completionRatePct: m(40),
+        avgHoursToFinish: m(null),
+      },
+      lessons: [{ index: 1, lessonId: "intro", learners: 10, pct: 100 }],
+      biggestDrop: { afterLessonIndex: 1, afterLessonId: "intro", dropPct: 30 },
+    });
+    expect(d).toMatchObject({
+      title: "Html basics",
+      lessons: 1,
+      biggestDrop: { lesson: 1, pct: 30 },
+    });
+  });
+  it("maps library, emails and support", () => {
+    const lib = parseLibrary({
+      saves: { value: 1, previous: 0, deltaPct: null },
+      mostSaved: [{ resourceId: "r1", saves: 3 }],
+      mostOpened: { available: false, items: [] },
+      noResultSearches: { available: false, items: [] },
+    });
+    expect(lib).toMatchObject({ openedRecorded: false, searchesRecorded: false });
+    expect(lib?.mostSaved[0]).toMatchObject({ id: "r1", count: 3 });
+    const e = parseEmails({
+      stats: {
+        inviteAcceptancePct: { value: null, previous: null, deltaPct: null },
+        mailingListJoins: { value: 2, previous: 1, deltaPct: 100 },
+        unsubscribes: { value: 0, previous: 0, deltaPct: null },
+        continueLearningReturns: { available: false },
+      },
+      templates: [{ type: "waitlist-invite", sent: 3, dropped: 1, opened: null, clicked: null }],
+    });
+    expect(e?.stats).toHaveLength(3);
+    expect(e?.rows[0]).toMatchObject({ template: "Waitlist invite", result: "1 not sent" });
+    const sp = parseSupport({
+      stats: {
+        requestsOpened: { value: 1, previous: 0, deltaPct: null },
+        avgFirstReplyHours: { value: null, previous: null, deltaPct: null },
+        repliedWithinTargetPct: { value: null, previous: null, deltaPct: null },
+        resolved: { value: 0, previous: 0, deltaPct: null },
+      },
+      requestsByTopic: [{ category: "Account", count: 2 }],
+      problemReportsByType: [],
+    });
+    expect(sp?.byTopic).toEqual([{ label: "Account", count: 2 }]);
   });
 });

@@ -206,12 +206,30 @@ export function parseRolePreview(json: unknown): RolePreview | undefined {
   return { diff, affected };
 }
 
+/** Audit rows carry a numeric id and a `detail` object of ids and codes; show it as "key: value" pairs. */
+function summaryOf(detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  if (!isRecord(detail)) return "";
+  return Object.entries(detail)
+    .filter(([, v]) => typeof v === "string" || typeof v === "number" || typeof v === "boolean")
+    .map(
+      ([k, v]) =>
+        `${k
+          .replace(/([A-Z])/g, " $1")
+          .replace(/_/g, " ")
+          .toLowerCase()}: ${v}`,
+    )
+    .join(" · ");
+}
+
 export function parseAuditEntry(item: unknown): AuditEntry | undefined {
-  if (!isRecord(item) || !str(item.id)) return undefined;
+  if (!isRecord(item) || (typeof item.id !== "string" && typeof item.id !== "number")) {
+    return undefined;
+  }
   const actor = isRecord(item.actor) ? item.actor : {};
   const target = isRecord(item.target) ? item.target : {};
   return {
-    id: str(item.id),
+    id: String(item.id),
     at: toMs(pick(item, "at", "createdAt")),
     actorId: str(actor.id),
     actorName:
@@ -222,7 +240,7 @@ export function parseAuditEntry(item: unknown): AuditEntry | undefined {
     action: str(item.action),
     targetId: str(target.id) || (typeof item.target === "string" ? item.target : ""),
     targetLabel: str(target.label) || str(target.name) || str(item.targetLabel),
-    summary: str(pick(item, "summary", "detail")) || str(target.detail),
+    summary: str(item.summary) || summaryOf(item.detail) || str(target.detail),
     before: str(item.before),
     after: str(item.after),
     confirmedWith: str(pick(item, "confirmedWith", "confirmed")),

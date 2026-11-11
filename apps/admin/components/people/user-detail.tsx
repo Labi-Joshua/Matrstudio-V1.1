@@ -8,7 +8,7 @@ import { firstName, formatDate, whenLabel } from "../../lib/people/format";
 import { USER_STATUS } from "../../lib/people/logic";
 import type { UserDetail } from "../../lib/people/types";
 import { useAccess, useLoaded, useNow, useOnline, useSkeletonGate } from "./hooks";
-import { failureToast, ToastProvider, useToast } from "./toast";
+import { failureToast, useToast } from "./toast";
 import {
   Avatar,
   BAR,
@@ -31,11 +31,11 @@ import { DeleteModal, SuspendModal } from "./user-modals";
 
 export function UserDetailPage() {
   return (
-    <ToastProvider>
+    <>
       <Suspense fallback={null}>
         <Inner />
       </Suspense>
-    </ToastProvider>
+    </>
   );
 }
 

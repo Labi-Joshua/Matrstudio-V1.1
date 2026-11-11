@@ -8,12 +8,12 @@ import type { Assignee, Reporter } from "../../lib/review/types";
 import type { Loaded } from "./hooks";
 import { useSkeletonGate } from "./hooks";
 import { ArrowLeftIcon } from "./icons";
-import { ToastProvider, useToast } from "./toast";
+import { useToast } from "./toast";
 import { Button, Card, FOCUS, Row, Skeleton, StateBlock } from "./ui";
 
-/** Wraps a review page: toasts live here so every screen and modal can use them. */
+/** Wraps a review page (the shell owns the toast region). */
 export function ReviewRoot({ children }: { children: ReactNode }) {
-  return <ToastProvider>{children}</ToastProvider>;
+  return <>{children}</>;
 }
 
 export function BackLink({ href, label }: { href: string; label: string }) {

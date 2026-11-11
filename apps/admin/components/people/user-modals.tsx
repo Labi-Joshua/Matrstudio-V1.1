@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import type { ApiFailure } from "../../lib/api";
-import { deleteUser, reauth, suspendUser } from "../../lib/people/api";
+import { deleteUser, suspendUser } from "../../lib/people/api";
 import { firstName } from "../../lib/people/format";
 import { deleteConfirmed, SUSPEND_REASONS } from "../../lib/people/logic";
 import type { UserDetail } from "../../lib/people/types";
+import { useReauth } from "../../lib/session/provider";
 import { Modal, ModalNote } from "./modal";
 import { failureToast, useToast } from "./toast";
 import { BTN_DANGER, BTN_SECONDARY, FIELD, INPUT, LABEL, PATHS, TEXTAREA } from "./ui";
@@ -127,7 +127,7 @@ export function SuspendModal({
 
 /**
  * Delete account (Figma US6): Super admin only. Needs the typed email, and a fresh sign-in check:
- * when the API answers reauth_required the modal asks for the password and 2-step code, then retries.
+ * when the API answers reauth_required the shell’s confirm-it’s-you modal opens, then the call retries.
  */
 export function DeleteModal({
   user,
@@ -141,10 +141,7 @@ export function DeleteModal({
   const toast = useToast();
   const typedId = useId();
   const [typed, setTyped] = useState("");
-  const [emailCopy, setEmailCopy] = useState(true);
-  const [step, setStep] = useState<"confirm" | "reauth">("confirm");
-  const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
+  const { runWithReauth } = useReauth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -155,28 +152,14 @@ export function DeleteModal({
   ).length;
   const name = firstName(user.name);
 
-  async function run(): Promise<ApiFailure | null> {
-    const r = await deleteUser(user.id, { confirm: user.email, emailCopy });
-    return r.ok ? null : r;
-  }
-
   async function submit() {
     setBusy(true);
     setError(null);
-    if (step === "reauth") {
-      const check = await reauth({ password, code: code.replace(/\s/g, "") });
-      if (!check.ok) {
-        setBusy(false);
-        setError(
-          check.code === "reauth_failed"
-            ? "That didn’t match. Check your password and code."
-            : check.message,
-        );
-        return;
-      }
-    }
-    const failure = await run();
+    const result = await runWithReauth(() =>
+      deleteUser(user.id, { confirm: user.email, emailCopy: false }),
+    );
     setBusy(false);
+    const failure = result.ok ? null : result;
     if (!failure) {
       toast({
         tone: "success",
@@ -187,10 +170,7 @@ export function DeleteModal({
       return;
     }
     if (failure.code === "reauth_required") {
-      setStep("reauth");
-      setPassword("");
-      setCode("");
-      setError(null);
+      setError("Confirm it’s you to continue.");
       return;
     }
     setError(
@@ -199,12 +179,7 @@ export function DeleteModal({
     toast(failureToast("Account not deleted", "Nothing was changed."));
   }
 
-  const ready =
-    step === "confirm"
-      ? deleteConfirmed(typed, user.email)
-      : deleteConfirmed(typed, user.email) &&
-        password.length > 0 &&
-        /^\d{6}$|^[A-Za-z0-9-]{8,}$/.test(code.replace(/\s/g, ""));
+  const ready = deleteConfirmed(typed, user.email);
 
   return (
     <Modal
@@ -219,7 +194,7 @@ export function DeleteModal({
             Cancel
           </button>
           <button type="button" onClick={submit} disabled={busy || !ready} className={BTN_DANGER}>
-            {busy ? "Deleting…" : step === "reauth" ? "Confirm and delete" : "Delete account"}
+            {busy ? "Deleting…" : "Delete account"}
           </button>
         </>
       }
@@ -228,7 +203,7 @@ export function DeleteModal({
         {(
           [
             ["Paths", `${started} (${completed} completed)`],
-            ["Submissions", "Approved ones stay, credited to “Former member”"],
+            ["Submissions", "Deleted with the account"],
             ["Help requests", `${openTickets} open · closed on delete`],
           ] as const
         ).map(([k, v]) => (
@@ -238,15 +213,6 @@ export function DeleteModal({
           </div>
         ))}
       </dl>
-      <label className="flex items-center gap-2 text-[14px] text-text leading-5">
-        <input
-          type="checkbox"
-          checked={emailCopy}
-          onChange={(e) => setEmailCopy(e.target.checked)}
-          className="size-4 accent-[var(--color-primary)]"
-        />
-        Email {name} a copy of their data first
-      </label>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={typedId} className={LABEL}>
           Type {user.email} to confirm
@@ -260,33 +226,6 @@ export function DeleteModal({
           className={INPUT}
         />
       </div>
-      {step === "reauth" ? (
-        <fieldset className="flex flex-col gap-3 rounded-xl border border-border p-4">
-          <legend className="px-1 text-[14px] font-medium text-text">Confirm it’s you</legend>
-          <p className="text-[13px] text-text-secondary leading-5">
-            Deleting an account needs a fresh check. Enter your password and a 2-step code.
-          </p>
-          <input
-            type="password"
-            aria-label="Your password"
-            placeholder="Password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            data-autofocus
-            className={INPUT}
-          />
-          <input
-            aria-label="2-step code"
-            placeholder="6-digit code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className={INPUT}
-          />
-        </fieldset>
-      ) : null}
       <ModalNote icon={PATHS.shield}>
         Super admin only. Logged in the audit log. This can’t be undone.
       </ModalNote>

@@ -61,6 +61,16 @@ export function normaliseFailure(
   return failure;
 }
 
+/** The session provider listens here: any admin call answered 401 unauthorized ends the session. */
+let authFailureListener: ((failure: ApiFailure) => void) | null = null;
+export function onAuthFailure(listener: ((failure: ApiFailure) => void) | null): void {
+  authFailureListener = listener;
+}
+export function reportFailure(failure: ApiFailure): ApiFailure {
+  if (failure.status === 401 && failure.code === "unauthorized") authFailureListener?.(failure);
+  return failure;
+}
+
 export const networkFailure = (): ApiFailure => ({
   ok: false,
   code: "network_error",
@@ -102,7 +112,9 @@ export async function adminRequest<T>(
     json = undefined;
   }
   if (!response.ok)
-    return normaliseFailure(response.status, json, response.headers.get("retry-after"));
+    return reportFailure(
+      normaliseFailure(response.status, json, response.headers.get("retry-after")),
+    );
   const data = parse(json);
   return data === undefined
     ? {

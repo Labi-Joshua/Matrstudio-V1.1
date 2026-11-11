@@ -405,7 +405,7 @@ export function Panel({
 
 /** Page container: fills to 1920px then centres. Remove when the shell owns the padding. */
 export function PageFrame({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-[1920px] px-4 py-6 md:px-8 md:py-8">{children}</div>;
+  return <div className="w-full">{children}</div>;
 }
 
 export function PageHeader({

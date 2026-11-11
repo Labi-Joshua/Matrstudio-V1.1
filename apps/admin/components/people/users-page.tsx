@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useRef, useState } from "react";
 import type { UserList } from "../../lib/people/types";
 import { useAccess } from "./hooks";
-import { ToastProvider, useToast } from "./toast";
+import { useToast } from "./toast";
 import { BTN_SECONDARY, Chip, PageHeader } from "./ui";
 import { type ExportFn, UsersList } from "./users-list";
 import { Waitlist } from "./waitlist";
@@ -14,11 +14,11 @@ const fmt = (n: number | null) => (n === null ? null : n.toLocaleString("en-GB")
 /** Page body for /users: the Users and Waitlist tabs (Figma "Users and waitlist" US1, US7). */
 export function UsersPage() {
   return (
-    <ToastProvider>
+    <>
       <Suspense fallback={null}>
         <Inner />
       </Suspense>
-    </ToastProvider>
+    </>
   );
 }
 

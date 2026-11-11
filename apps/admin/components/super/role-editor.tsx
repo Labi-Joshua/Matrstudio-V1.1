@@ -111,7 +111,7 @@ function Form({ role, reload }: { role: RoleDetail | null; reload: () => void })
   const search = useSearchParams();
   const toast = useToast();
   const me = useMe();
-  const { run, dialog } = useReauth();
+  const { run } = useReauth();
   const roles = useLoader(getRoles, []);
   const isNew = role === null;
   const builtIn = role?.builtIn ?? false;
@@ -314,7 +314,6 @@ function Form({ role, reload }: { role: RoleDetail | null; reload: () => void })
           onDeleted={() => router.push("/roles")}
         />
       ) : null}
-      {dialog}
     </>
   );
 }

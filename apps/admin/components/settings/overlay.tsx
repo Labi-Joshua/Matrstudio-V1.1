@@ -1,17 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AlertCircleIcon, CheckCircleIcon, FOCUS, XIcon } from "./ui";
+import { type ReactNode, useCallback, useEffect, useId, useRef } from "react";
+import { useToast as useShellToast } from "../ui/toast";
+import { FOCUS, XIcon } from "./ui";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -142,68 +133,12 @@ export function Modal({
 }
 
 export type ToastMessage = { tone: "success" | "error"; title: string; body?: string };
-const ToastContext = createContext<((toast: ToastMessage) => void) | null>(null);
-const TOAST_MS = 5000;
 
-/** One toast host for Settings (Figma toasts): top centre, a new toast replaces the old one. */
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [shown, setShown] = useState<{ key: number; toast: ToastMessage } | null>(null);
-  const show = useCallback(
-    (toast: ToastMessage) => setShown((prev) => ({ key: (prev?.key ?? 0) + 1, toast })),
-    [],
-  );
-  const key = shown?.key;
-  useEffect(() => {
-    if (key === undefined) return;
-    const timer = window.setTimeout(() => setShown(null), TOAST_MS);
-    return () => window.clearTimeout(timer);
-  }, [key]);
-  const value = useMemo(() => show, [show]);
-  const error = shown?.toast.tone === "error";
-  return (
-    <ToastContext.Provider value={value}>
-      {children}
-      <div className="pointer-events-none fixed inset-x-4 top-4 z-[60] flex justify-center md:inset-x-auto md:left-1/2 md:w-[440px] md:-translate-x-1/2">
-        <div
-          role={error ? "alert" : "status"}
-          aria-live={error ? "assertive" : "polite"}
-          aria-atomic="true"
-          className="pointer-events-auto w-full"
-        >
-          {shown ? (
-            <div
-              key={shown.key}
-              className="flex items-start gap-2 rounded-[10px] border border-border bg-bg-elevation-1 py-3 pr-3 pl-3 shadow-e2"
-            >
-              <span
-                className={`mt-0.5 shrink-0 ${error ? "text-error-text" : "text-success-text"}`}
-              >
-                {error ? <AlertCircleIcon /> : <CheckCircleIcon />}
-              </span>
-              <div className="min-w-0 flex-1 text-[14px] leading-5 tracking-[-0.14px]">
-                <p className="font-medium text-text">{shown.toast.title}</p>
-                {shown.toast.body ? (
-                  <p className="text-text-secondary">{shown.toast.body}</p>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                aria-label="Dismiss"
-                onClick={() => setShown(null)}
-                className={`flex size-6 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-bg-fill2 hover:text-text ${FOCUS}`}
-              >
-                <XIcon size={16} />
-              </button>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </ToastContext.Provider>
-  );
-}
-
+/** The portal shell owns the one toast region; this keeps the Settings call shape. */
 export function useToast(): (toast: ToastMessage) => void {
-  const value = useContext(ToastContext);
-  if (!value) throw new Error("useToast must be used inside <ToastProvider>");
-  return value;
+  const { show } = useShellToast();
+  return useCallback(
+    (toast: ToastMessage) => show({ tone: toast.tone, title: toast.title, message: toast.body }),
+    [show],
+  );
 }

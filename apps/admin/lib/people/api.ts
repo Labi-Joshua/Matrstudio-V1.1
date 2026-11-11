@@ -80,10 +80,6 @@ export const exportUser = (userId: string): Promise<ApiResult<ExportResult>> =>
 export const deleteUser = (userId: string, body: { confirm: string; emailCopy: boolean }) =>
   adminRequest("DELETE", `/users/${id(userId)}`, ignoreBody, { body });
 
-/** Step-up check used before delete (same call as the sign-in confirm). */
-export const reauth = (body: { password: string; code: string }) =>
-  adminRequest("POST", "/reauth", ignoreBody, { body });
-
 // --- Waitlist --------------------------------------------------------------------------------
 
 export const getWaitlistStats = (signal?: AbortSignal): Promise<ApiResult<WaitlistStats>> =>

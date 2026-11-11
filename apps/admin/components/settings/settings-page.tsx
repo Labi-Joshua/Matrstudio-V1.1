@@ -6,7 +6,7 @@ import { accessFor, TABS, tabFromSearch } from "../../lib/settings/logic";
 import type { SettingsTab } from "../../lib/settings/types";
 import { HomeTab } from "./home-tab";
 import { NudgesTab } from "./nudges-tab";
-import { Modal, ToastProvider } from "./overlay";
+import { Modal } from "./overlay";
 import { BAR, LoadError, useLoaded, useSkeletonGate } from "./state";
 import type { TabProps } from "./tab-props";
 import { TargetsTab } from "./targets-tab";
@@ -92,7 +92,7 @@ function Page() {
   const visible = TABS.filter((t) => access?.tabs.includes(t.id));
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 md:px-8 md:py-8 xl:px-12">
+    <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="font-medium text-[28px] text-text leading-9 tracking-[-0.56px]">
@@ -194,8 +194,8 @@ function Page() {
 
 export function SettingsPage() {
   return (
-    <ToastProvider>
+    <>
       <Page />
-    </ToastProvider>
+    </>
   );
 }

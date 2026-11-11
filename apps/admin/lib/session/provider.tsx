@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ApiFailure, ApiResult } from "../api";
+import { type ApiFailure, type ApiResult, onAuthFailure } from "../api";
 import { ADMIN_ROUTES } from "../nav/routes";
 import { getMe, signOutRequest } from "./api";
 import { FRESH_AUTH_MARGIN_SECONDS, FRESH_AUTH_SECONDS, idleState } from "./idle";
@@ -81,6 +81,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const lastActivity = useRef(Date.now());
   const meRef = useRef<AdminMe | null>(null);
   const lastRefreshAt = useRef(0);
+
+  // Any page’s request answered 401 unauthorized (expired or revoked session) ends the session here.
+  useEffect(() => {
+    onAuthFailure(() => {
+      meRef.current = null;
+      setState({ status: "unauthenticated" });
+    });
+    return () => onAuthFailure(null);
+  }, []);
 
   const apply = useCallback((result: ApiResult<AdminMe>) => {
     if (result.ok) {

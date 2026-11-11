@@ -24,7 +24,7 @@ export function TeamScreen() {
   const online = useOnlineStatus();
   const team = useLoader(getTeam, []);
   const invites = useLoader(getInvites, []);
-  const { run, dialog } = useReauth();
+  const { run } = useReauth();
   const [tab, setTab] = useState<Tab>("members");
   const [inviting, setInviting] = useState<{ roleId?: string } | null>(null);
   const [busyInvite, setBusyInvite] = useState<string | null>(null);
@@ -208,7 +208,6 @@ export function TeamScreen() {
           }}
         />
       ) : null}
-      {dialog}
     </>
   );
 }

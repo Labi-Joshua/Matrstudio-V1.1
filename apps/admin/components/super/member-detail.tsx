@@ -71,7 +71,7 @@ export function MemberDetailScreen() {
   const online = useOnlineStatus();
   const detail = useLoader(() => getMember(id), [id]);
   const team = useLoader(getTeam, []);
-  const { run, dialog } = useReauth();
+  const { run } = useReauth();
   const [modal, setModal] = useState<ModalKind | null>(null);
   const [busy, setBusy] = useState(false);
   const [removed, setRemoved] = useState<string | null>(null);
@@ -369,7 +369,6 @@ export function MemberDetailScreen() {
       {modal === "suspend" ? <SuspendModal {...modalProps} /> : null}
       {modal === "remove" ? <RemoveModal {...modalProps} /> : null}
       {modal === "signout" ? <SignOutModal {...modalProps} /> : null}
-      {dialog}
     </>
   );
 }

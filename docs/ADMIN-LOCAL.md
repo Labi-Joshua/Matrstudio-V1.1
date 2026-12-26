@@ -129,3 +129,10 @@ Press Ctrl+C in the Worker terminal and in the dev-server terminal. If a process
 netstat -ano | grep -E ":(8787|4210) " 
 taskkill //PID <pid> //F
 ```
+
+## Using other ports (a second copy next to the first)
+
+`ADMIN_DEV_PORT=4211 ADMIN_API_PORT=8791 node apps/admin/scripts/dev-server.mjs` serves on 4211 and forwards to an API on 8791.
+Start that API with `npx wrangler dev --port 8791 --inspector-port 9291 --persist-to <dir>` after
+`npx wrangler d1 migrations apply matr-d1 --local --persist-to <dir>`, set `ALLOWED_ORIGINS`/`PUBLIC_ADMIN_URL` in `.dev.vars` to the
+new origin, and run `WRANGLER_PERSIST_TO=<dir> node packages/backend/scripts/dev-admin-invite.mjs` to mint the invite link.

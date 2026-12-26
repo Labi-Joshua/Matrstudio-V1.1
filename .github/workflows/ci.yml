@@ -35,3 +35,15 @@ jobs:
         run: pnpm lint
       - name: Typecheck, test and build what this PR affects
         run: pnpm turbo run typecheck test build --filter="...[origin/${{ github.base_ref }}]"
+      # The admin Content-Security-Policy lists the hash of every inline script. A build that changes the
+      # pages without the committed hashes would be blocked in the browser, so fail the PR instead.
+      - name: Admin CSP hashes are current
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          if git diff --name-only "$BASE"...HEAD | grep -qE '^(apps/admin|packages/(ui|types)|pnpm-lock.yaml)'; then
+            pnpm --filter @matr/admin build
+            git diff --exit-code -- apps/admin/worker/csp-hashes.json
+          else
+            echo "No admin changes: skipped."
+          fi

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NoticePage } from "../../../components/pages/company/notice-page";
+import { NoticePage } from "../../../components/legal/notice-page";
 import { ROUTES } from "../../../lib/routes";
 import { pageMeta } from "../../../lib/site";
 
@@ -17,10 +17,10 @@ export default function VerifiedPage() {
   return (
     <NoticePage
       title="Your email is confirmed"
-      secondary={{ href: ROUTES.help, label: "Help centre" }}
+      secondary={{ href: ROUTES.app.help, label: "Help centre" }}
     >
-      "Thanks for confirming. We’ll email you about Matr Studio. In the meantime, the paths and the
-      resource library are open for anyone to browse."
+      Thanks for confirming. We’ll email you about Matr Studio. In the meantime, you can sign in and
+      explore the learning paths and the resource library.
     </NoticePage>
   );
 }

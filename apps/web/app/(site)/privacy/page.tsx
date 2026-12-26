@@ -1,17 +1,15 @@
-import { LegalPage } from "../../../components/pages/company/legal-page";
-import { PRIVACY_TILES } from "../../../lib/pages/company-tiles";
+import { LegalPage } from "../../../components/legal/legal-page";
 import { PRIVACY } from "../../../lib/pages/legal-docs";
 import { ROUTES } from "../../../lib/routes";
 import { pageMeta } from "../../../lib/site";
 
 export const metadata = pageMeta({
   title: "Privacy Policy | Matr Studio",
-  description:
-    "What personal information Matr Studio collects during pre-launch, why we collect it, who we share it with, and the choices you have.",
+  description: PRIVACY.description,
   path: ROUTES.privacy,
 });
 
-// Figma "Marketing pages (V3)": Page · Privacy Policy 780:11046.
+// Figma "Waitlist" page: Privacy Policy · Desktop 976:32445, Tablet 978:32477, Mobile 978:32750.
 export default function PrivacyPage() {
-  return <LegalPage doc={PRIVACY} tiles={PRIVACY_TILES} />;
+  return <LegalPage doc={PRIVACY} />;
 }

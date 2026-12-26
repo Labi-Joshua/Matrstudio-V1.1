@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NoticePage } from "../../../components/pages/company/notice-page";
+import { NoticePage } from "../../../components/legal/notice-page";
 import { ROUTES } from "../../../lib/routes";
 import { pageMeta } from "../../../lib/site";
 
@@ -17,11 +17,10 @@ export default function VerifyExpiredPage() {
   return (
     <NoticePage
       title="This link has expired"
-      secondary={{ href: ROUTES.help, label: "Help centre" }}
+      secondary={{ href: ROUTES.app.help, label: "Help centre" }}
     >
-      "Confirmation links only work for 24 hours. The waitlist has now closed, so there’s nothing
-      you need to do. If you think you should still be hearing from us, write to
-      hello@matrstudio.com."
+      Confirmation links only work for 24 hours. The waitlist has now closed, so there’s nothing you
+      need to do. If you think you should still be hearing from us, write to hello@matrstudio.com.
     </NoticePage>
   );
 }

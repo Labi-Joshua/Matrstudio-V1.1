@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NoticePage } from "../../../components/pages/company/notice-page";
+import { NoticePage } from "../../../components/legal/notice-page";
 import { ROUTES } from "../../../lib/routes";
 import { pageMeta } from "../../../lib/site";
 
@@ -17,10 +17,10 @@ export default function VerifyAlreadyPage() {
   return (
     <NoticePage
       title="You’ve already confirmed"
-      secondary={{ href: ROUTES.help, label: "Help centre" }}
+      secondary={{ href: ROUTES.app.help, label: "Help centre" }}
     >
-      "This email address is already confirmed, so there’s nothing more to do. The paths and the
-      resource library are open for anyone to browse."
+      This email address is already confirmed, so there’s nothing more to do. Sign in to explore the
+      learning paths and the resource library.
     </NoticePage>
   );
 }

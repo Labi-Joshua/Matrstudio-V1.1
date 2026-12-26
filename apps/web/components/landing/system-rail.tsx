@@ -66,51 +66,50 @@ export function SystemRail() {
         >
           Matr Studio lets you decide how you learn.
         </h2>
-        <div>
-          {ROWS.map((row) => (
-            <div
-              key={row.title}
-              className="flex flex-col items-center gap-8 border-border-soft border-t py-10 xl:flex-row xl:justify-center xl:gap-[48px] xl:py-[49px]"
-            >
-              <div
-                className={`flex w-full flex-col gap-4 xl:w-[360px] xl:shrink-0 ${
-                  row.imageFirst ? "xl:order-2 xl:ml-[56px]" : "xl:mr-0"
-                } max-w-[560px]`}
-              >
-                <h3 className="font-medium text-[32px] text-text leading-[38px] tracking-[-0.03em] xl:text-[40px] xl:leading-[46px]">
-                  {row.title}
-                </h3>
-                <p className="text-[17px] text-text-secondary leading-7 tracking-[-0.01em]">
-                  {row.body}
-                </p>
-                <ul className="flex flex-col">
-                  {row.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        className="link-slide inline-flex h-10 items-center gap-2 font-medium text-[16px] text-text leading-6 hover:text-primary-text"
-                      >
-                        {link.label}
-                        <ChevronRightIcon />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div
-                className={`w-full max-w-[734px] rounded-[24px] bg-bg-fill2 p-4 sm:p-8 md:p-[47px] xl:rounded-[32px] ${
-                  row.imageFirst ? "xl:order-1" : ""
-                }`}
-              >
-                <div className="overflow-hidden rounded-[10px] bg-bg-base shadow-card">
-                  <img
-                    src={`/images/site/${row.image}.webp`}
-                    alt=""
-                    width={row.imageWidth}
-                    height={row.imageHeight}
-                    loading="lazy"
-                    className="block h-auto w-full"
-                  />
+        <div className="stack-cards flex flex-col gap-4 xl:gap-0">
+          {ROWS.map((row, index) => (
+            <div key={row.title} data-no-reveal="" className={`stack-card stack-card-${index + 1}`}>
+              <div className="stack-card-face flex flex-col items-center gap-8 rounded-[24px] border border-border-soft bg-bg-base px-5 py-8 shadow-card md:px-8 md:py-10 xl:flex-row xl:justify-center xl:gap-[48px] xl:rounded-[32px] xl:px-12 xl:py-[49px]">
+                <div
+                  className={`flex w-full flex-col gap-4 xl:w-[360px] xl:shrink-0 ${
+                    row.imageFirst ? "xl:order-2 xl:ml-[56px]" : "xl:mr-0"
+                  } max-w-[560px]`}
+                >
+                  <h3 className="font-medium text-[32px] text-text leading-[38px] tracking-[-0.03em] xl:text-[40px] xl:leading-[46px]">
+                    {row.title}
+                  </h3>
+                  <p className="text-[17px] text-text-secondary leading-7 tracking-[-0.01em]">
+                    {row.body}
+                  </p>
+                  <ul className="flex flex-col">
+                    {row.links.map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          href={link.href}
+                          className="link-slide inline-flex h-10 items-center gap-2 font-medium text-[16px] text-text leading-6 hover:text-primary-text"
+                        >
+                          {link.label}
+                          <ChevronRightIcon />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div
+                  className={`w-full max-w-[734px] rounded-[24px] bg-bg-fill2 p-4 sm:p-8 md:p-[47px] xl:rounded-[32px] ${
+                    row.imageFirst ? "xl:order-1" : ""
+                  }`}
+                >
+                  <div className="overflow-hidden rounded-[10px] bg-bg-base shadow-card">
+                    <img
+                      src={`/images/site/${row.image}.webp`}
+                      alt=""
+                      width={row.imageWidth}
+                      height={row.imageHeight}
+                      loading="lazy"
+                      className="block h-auto w-full"
+                    />
+                  </div>
                 </div>
               </div>
             </div>

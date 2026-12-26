@@ -126,3 +126,350 @@ html,
   --matr-text-tertiary: #717784;
   --matr-primary-text: #f68851;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Footer illustration: each object idles on its own loop. Only transform and opacity move, the
+   loops pause while the footer is off screen (data-paused) and are off for reduced motion.
+   Objects that sit on the floor or the screen edge stay put so no gap opens under them.
+   --------------------------------------------------------------------------------------------- */
+
+.fo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-duration: var(--fo-d, 6s);
+  animation-delay: var(--fo-delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.fo-art[data-paused] .fo,
+.fo-art[data-paused] .fo path {
+  animation-play-state: paused;
+}
+
+.fo-star {
+  animation-name: fo-spin;
+  --fo-d: 14s;
+}
+.fo-paper-plane {
+  animation-name: fo-glide;
+  --fo-d: 7s;
+  --fo-delay: -2s;
+}
+.fo-checkmark-badge {
+  animation-name: fo-bob-tilt;
+  --fo-d: 6.5s;
+  --fo-delay: -1s;
+}
+.fo-video-card {
+  animation-name: fo-bob;
+  --fo-d: 5.5s;
+  --fo-delay: -3s;
+}
+.fo-brushes {
+  animation-name: fo-tilt;
+  --fo-d: 7.5s;
+  --fo-delay: -1.5s;
+  transform-origin: 50% 100%;
+}
+.fo-sideways-pencil {
+  animation-name: fo-tilt;
+  --fo-d: 8.5s;
+  --fo-delay: -4s;
+}
+.fo-bookmark-ribbon {
+  animation-name: fo-sway;
+  --fo-d: 5s;
+  transform-origin: 50% 0%;
+}
+.fo-mug {
+  animation-name: fo-bob;
+  --fo-d: 6s;
+  --fo-delay: -2.5s;
+}
+.fo-plant,
+.fo-plant-leaf {
+  animation-name: fo-sway;
+  --fo-d: 6s;
+  --fo-delay: -1s;
+  transform-origin: 50% 100%;
+}
+.fo-sealed-envelope {
+  animation-name: fo-bob-tilt;
+  --fo-d: 6s;
+  --fo-delay: -2s;
+}
+.fo-shield {
+  animation-name: fo-bob;
+  --fo-d: 5.5s;
+  --fo-delay: -1s;
+}
+.fo-signed-document {
+  animation-name: fo-tilt;
+  --fo-d: 8s;
+  --fo-delay: -3s;
+}
+.fo-cookie {
+  animation-name: fo-spin-slow;
+  --fo-d: 18s;
+}
+.fo-key {
+  animation-name: fo-glide;
+  --fo-d: 7s;
+  --fo-delay: -4s;
+}
+.fo-privacy-eye {
+  animation-name: fo-blink;
+  --fo-d: 5s;
+  --fo-delay: -1s;
+}
+
+.fo-four-point-sparkles path,
+.fo-sparkles path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fo-twinkle 3.6s ease-in-out infinite;
+}
+
+.fo-four-point-sparkles path:nth-child(2n),
+.fo-sparkles path:nth-child(2n) {
+  animation-duration: 4.4s;
+  animation-delay: -1.2s;
+}
+.fo-four-point-sparkles path:nth-child(3n),
+.fo-sparkles path:nth-child(3n) {
+  animation-duration: 3.1s;
+  animation-delay: -2.2s;
+}
+.fo-four-point-sparkles path:nth-child(4n),
+.fo-sparkles path:nth-child(4n) {
+  animation-duration: 5s;
+  animation-delay: -0.6s;
+}
+
+/* Gentle response when the pointer passes over an object (devices that can hover). */
+@media (hover: hover) {
+  .fo-sparkles path:hover,
+  .fo-four-point-sparkles path:hover {
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes fo-bob {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes fo-bob-tilt {
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+@keyframes fo-glide {
+  25% {
+    transform: translate(6px, -8px) rotate(3deg);
+  }
+  75% {
+    transform: translate(-5px, -3px) rotate(-3deg);
+  }
+}
+@keyframes fo-tilt {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes fo-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes fo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fo-spin-slow {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes fo-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes fo-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.7) rotate(12deg);
+    opacity: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fo,
+  .fo path {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Stacked cards (the "decide how you learn" rows): on roomy screens every card pins under the nav,
+   a little lower than the one before, and the next card slides over it. Smaller or shorter
+   screens get a plain stack. Where scroll-driven animations exist, a buried card also settles
+   back slightly as the next one arrives.
+   --------------------------------------------------------------------------------------------- */
+
+@media (min-width: 1280px) and (min-height: 760px) {
+  .stack-card {
+    position: sticky;
+    top: calc(96px + (var(--stack-i, 0) * 22px));
+    padding-bottom: 24px;
+  }
+
+  .stack-card-1 {
+    --stack-i: 0;
+  }
+  .stack-card-2 {
+    --stack-i: 1;
+  }
+  .stack-card-3 {
+    --stack-i: 2;
+  }
+  .stack-card-4 {
+    --stack-i: 3;
+    padding-bottom: 0;
+  }
+
+  @supports (animation-timeline: view()) {
+    .stack-cards {
+      timeline-scope: --stack-2, --stack-3, --stack-4;
+    }
+
+    .stack-card-2 {
+      view-timeline: --stack-2 block;
+    }
+    .stack-card-3 {
+      view-timeline: --stack-3 block;
+    }
+    .stack-card-4 {
+      view-timeline: --stack-4 block;
+    }
+
+    .stack-card-1 .stack-card-face,
+    .stack-card-2 .stack-card-face,
+    .stack-card-3 .stack-card-face {
+      transform-origin: 50% 0;
+      animation: stack-settle linear both;
+      animation-range: entry 20% cover 45%;
+    }
+
+    .stack-card-1 .stack-card-face {
+      animation-timeline: --stack-2;
+    }
+    .stack-card-2 .stack-card-face {
+      animation-timeline: --stack-3;
+    }
+    .stack-card-3 .stack-card-face {
+      animation-timeline: --stack-4;
+    }
+  }
+}
+
+@keyframes stack-settle {
+  to {
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-card-face {
+    animation: none !important;
+  }
+}
+
+/* Lenis (smooth scroll) hands scrolling to the browser's own compositor, so the native smooth
+   scroll must be off while it runs. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Entrance on load for the nav and the hero: runs once, from CSS alone (no script, so nothing
+   can stay hidden). Opacity and transform only. */
+.enter {
+  animation: enter-up 0.9s var(--ease-out) both;
+}
+
+.enter-nav {
+  animation-name: enter-down;
+  animation-duration: 0.7s;
+}
+.enter-1 {
+  animation-delay: 0.1s;
+}
+.enter-2 {
+  animation-delay: 0.2s;
+}
+.enter-3 {
+  animation-delay: 0.3s;
+}
+.enter-image {
+  animation-name: enter-scale;
+  animation-delay: 0.25s;
+  animation-duration: 1.1s;
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes enter-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes enter-scale {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+}

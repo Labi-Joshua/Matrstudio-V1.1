@@ -8,6 +8,8 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const PORT = Number(process.env.ADMIN_DEV_PORT ?? 4210);
+const API_PORT = Number(process.env.ADMIN_API_PORT ?? 8787);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../out");
 let devEmail = "owner@example.test";
 const types = {
@@ -30,9 +32,13 @@ http
       return;
     }
     if (url.pathname.startsWith("/api/")) {
-      const headers = { ...req.headers, "x-dev-access-email": devEmail, host: "localhost:8787" };
+      const headers = {
+        ...req.headers,
+        "x-dev-access-email": devEmail,
+        host: `localhost:${API_PORT}`,
+      };
       const up = http.request(
-        { host: "127.0.0.1", port: 8787, path: req.url, method: req.method, headers },
+        { host: "127.0.0.1", port: API_PORT, path: req.url, method: req.method, headers },
         (r) => {
           res.writeHead(r.statusCode, r.headers);
           r.pipe(res);
@@ -61,4 +67,4 @@ http
     const nf = path.join(root, "404.html");
     res.end(fs.existsSync(nf) ? fs.readFileSync(nf) : "not found");
   })
-  .listen(4210, () => console.log("proxy on 4210"));
+  .listen(PORT, () => console.log(`proxy on ${PORT}`));

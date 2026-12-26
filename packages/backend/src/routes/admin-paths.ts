@@ -22,6 +22,7 @@ import {
   optionalBody,
   qmarks,
 } from "../content/common";
+import { readImageUpload, removeImage } from "../content/images";
 import { notifyMany } from "../content/notify";
 import {
   lessonCount,
@@ -424,4 +425,29 @@ adminPaths.get("/:id/preview", requireAdmin("paths", "view"), async (c) => {
     ...(await pathDoc(c.env.DB, p)),
     banner: `Viewing ${p.title} as a learner. Nothing you do here saves progress or counts in metrics.`,
   });
+});
+
+// Cover image: the request body is the image (png, jpeg or webp, at most 150 KB). Storage lives in
+// content/images.ts so a later move to R2 is one change.
+adminPaths.put("/:id/cover", requireAdmin("paths", "manage"), async (c) => {
+  const id = idParam(c);
+  if (!id || !(await loadPath(c, id))) return notFound(c, "That path");
+  const up = await readImageUpload(c, { kind: "path-cover", id });
+  if ("res" in up) return up.res;
+  await c.env.DB.prepare("UPDATE paths SET cover = ?, updated_at = ? WHERE id = ?")
+    .bind(up.image.url, nowSec(), id)
+    .run();
+  await audit(c, { action: "content.path.cover_set", target: id });
+  return c.json(await doc(c, id));
+});
+
+adminPaths.delete("/:id/cover", requireAdmin("paths", "manage"), async (c) => {
+  const id = idParam(c);
+  if (!id || !(await loadPath(c, id))) return notFound(c, "That path");
+  await removeImage(c.env, { kind: "path-cover", id });
+  await c.env.DB.prepare("UPDATE paths SET cover = NULL, updated_at = ? WHERE id = ?")
+    .bind(nowSec(), id)
+    .run();
+  await audit(c, { action: "content.path.cover_removed", target: id });
+  return c.json(await doc(c, id));
 });

@@ -378,6 +378,42 @@ describe("paths", () => {
     return { call, path, m1, m2, r1, r2, lessons: added.json.added as string[] };
   }
 
+  it("stores a path cover and a resource thumbnail (png/jpeg/webp, 150 KB) and refuses the rest", async () => {
+    const c = await setup();
+    const call = as(c.app, c.boss);
+    const r = await addResource(c);
+    const path = (
+      await call("/paths", {
+        body: { title: "Covers", topic: "ui-ux", level: "beginner", time: "5 min" },
+      })
+    ).json;
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+    const put = (p: string, raw: Uint8Array, type = "image/png") =>
+      call(p, { method: "PUT", raw, headers: { "content-type": type } });
+    const ok = await put(`/paths/${path.id}/cover`, png);
+    expect(ok.status).toBe(200);
+    expect(ok.json.coverUrl).toMatch(/^data:image\/png;base64,/);
+    // not an image (text pretending to be one), and too big
+    expect(
+      (await put(`/paths/${path.id}/cover`, new TextEncoder().encode("<svg onload=x>"))).status,
+    ).toBe(400);
+    const big = new Uint8Array(150 * 1024 + 1);
+    big.set(png);
+    expect((await put(`/paths/${path.id}/cover`, big)).status).toBe(413);
+    const thumb = await put(`/resources/${r.id}/thumbnail`, png);
+    expect(thumb.status).toBe(200);
+    expect(thumb.json.thumbnail).toMatch(/^data:image\/png;base64,/);
+    expect((await call(`/paths/${path.id}/cover`, { method: "DELETE" })).json.coverUrl).toBeNull();
+    expect(
+      (await call(`/resources/${r.id}/thumbnail`, { method: "DELETE" })).json.thumbnail,
+    ).toBeNull();
+    expect(c.app.audit("content.path.cover_set")).toHaveLength(1);
+    // a curator without paths:manage cannot
+    expect((await as(c.app, c.sup)(`/paths/${path.id}/cover`, { method: "DELETE" })).status).toBe(
+      403,
+    );
+  });
+
   it("blocks publishing until the checklist passes, then publishes and unpublishes", async () => {
     const c = await setup();
     const { call, path, lessons } = await draftPath(c);

@@ -25,6 +25,7 @@ import {
   notFound,
   nowSec,
 } from "../content/common";
+import { readImageUpload, removeImage } from "../content/images";
 import { attachToPaths } from "../content/paths";
 import {
   consecutiveFailures,
@@ -539,4 +540,29 @@ adminResources.post("/:id/retire", requireAdmin("resources", "manage"), async (c
     ...(await resourceOut(c, (await loadResource(c, id)) as ResourceRow)),
     flaggedLessons: flagged,
   });
+});
+
+// Thumbnail: the request body is the image (png, jpeg or webp, at most 150 KB). Storage lives in
+// content/images.ts so a later move to R2 is one change.
+adminResources.put("/:id/thumbnail", requireAdmin("resources", "manage"), async (c) => {
+  const id = idParam(c);
+  if (!id || !(await loadResource(c, id))) return notFound(c, "That resource");
+  const up = await readImageUpload(c, { kind: "resource-thumbnail", id });
+  if ("res" in up) return up.res;
+  await c.env.DB.prepare("UPDATE resources SET thumbnail = ?, updated_at = ? WHERE id = ?")
+    .bind(up.image.url, nowSec(), id)
+    .run();
+  await audit(c, { action: "content.resource.thumbnail_set", target: id });
+  return c.json(await resourceOut(c, (await loadResource(c, id)) as ResourceRow));
+});
+
+adminResources.delete("/:id/thumbnail", requireAdmin("resources", "manage"), async (c) => {
+  const id = idParam(c);
+  if (!id || !(await loadResource(c, id))) return notFound(c, "That resource");
+  await removeImage(c.env, { kind: "resource-thumbnail", id });
+  await c.env.DB.prepare("UPDATE resources SET thumbnail = NULL, updated_at = ? WHERE id = ?")
+    .bind(nowSec(), id)
+    .run();
+  await audit(c, { action: "content.resource.thumbnail_removed", target: id });
+  return c.json(await resourceOut(c, (await loadResource(c, id)) as ResourceRow));
 });

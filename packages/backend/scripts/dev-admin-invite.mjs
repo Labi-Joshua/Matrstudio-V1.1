@@ -16,13 +16,29 @@ const vars = Object.fromEntries(
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
 );
 const wrangler = (sql) =>
-  execFileSync("npx", ["wrangler", "d1", "execute", "matr-d1", "--local", "--json", "--command", `"${sql}"`], {
-    cwd: dir,
-    shell: true,
-    encoding: "utf8",
-  });
+  execFileSync(
+    "npx",
+    [
+      "wrangler",
+      "d1",
+      "execute",
+      "matr-d1",
+      "--local",
+      ...(process.env.WRANGLER_PERSIST_TO ? ["--persist-to", process.env.WRANGLER_PERSIST_TO] : []),
+      "--json",
+      "--command",
+      `"${sql}"`,
+    ],
+    {
+      cwd: dir,
+      shell: true,
+      encoding: "utf8",
+    },
+  );
 const rows = JSON.parse(
-  wrangler("SELECT id FROM admin_invites WHERE used_at IS NULL AND cancelled_at IS NULL ORDER BY created_at DESC LIMIT 1"),
+  wrangler(
+    "SELECT id FROM admin_invites WHERE used_at IS NULL AND cancelled_at IS NULL ORDER BY created_at DESC LIMIT 1",
+  ),
 )[0].results;
 if (!rows.length) {
   console.error("No pending invite. Run the scheduled tick first (see docs/ADMIN-LOCAL.md).");
@@ -32,8 +48,16 @@ const id = rows[0].id;
 const enc = new TextEncoder();
 const hex = (b) => Buffer.from(b).toString("hex");
 const rand = hex(crypto.getRandomValues(new Uint8Array(32)));
-const key = await crypto.subtle.importKey("raw", enc.encode(vars.BETTER_AUTH_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-const sig = Buffer.from(await crypto.subtle.sign("HMAC", key, enc.encode(`admin-invite:${id}.${rand}`))).toString("base64url");
+const key = await crypto.subtle.importKey(
+  "raw",
+  enc.encode(vars.BETTER_AUTH_SECRET),
+  { name: "HMAC", hash: "SHA-256" },
+  false,
+  ["sign"],
+);
+const sig = Buffer.from(
+  await crypto.subtle.sign("HMAC", key, enc.encode(`admin-invite:${id}.${rand}`)),
+).toString("base64url");
 const token = `${id}.${rand}.${sig}`;
 const hash = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(token))));
 wrangler(`UPDATE admin_invites SET token_hash='${hash}' WHERE id='${id}'`);

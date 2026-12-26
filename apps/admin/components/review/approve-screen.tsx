@@ -13,8 +13,9 @@ import {
   validate,
 } from "../../lib/review/approve-form";
 import { agoLabel, firstName, shortUrl } from "../../lib/review/format";
-import { LEVEL_OPTIONS, PLACEMENTS, TOPIC_OPTIONS, TYPE_OPTIONS } from "../../lib/review/options";
+import { LEVEL_OPTIONS, PLACEMENTS, TYPE_OPTIONS } from "../../lib/review/options";
 import type { SubmissionDetail } from "../../lib/review/types";
+import { useTopics } from "../../lib/topics";
 import { BackLink, DetailGate, ReviewRoot } from "./detail-parts";
 import { Field, Radio, Select, Switch, TextArea, TextInput } from "./fields";
 import { useLoad } from "./hooks";
@@ -49,6 +50,7 @@ export function ApproveScreen() {
 }
 
 function Form({ submission: s }: { submission: SubmissionDetail }) {
+  const topics = useTopics();
   const router = useRouter();
   const decision = useDecision(s.id);
   const [form, setForm] = useState<ApproveForm>(() => initialForm(s));
@@ -133,7 +135,7 @@ function Form({ submission: s }: { submission: SubmissionDetail }) {
                   id="rv-a-topic"
                   value={form.topic}
                   placeholder="Pick a topic"
-                  options={TOPIC_OPTIONS}
+                  options={topics}
                   onChange={(e) => set("topic", e.target.value)}
                 />
               </Field>

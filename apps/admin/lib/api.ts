@@ -128,3 +128,43 @@ export async function adminRequest<T>(
 
 /** For endpoints whose body is ignored (204 or { ok: true }). */
 export const ignoreBody = (): null => null;
+
+/** An image upload: the body IS the file (Content-Type is the file's own type). Never throws. */
+export async function adminUpload<T>(
+  path: string,
+  file: Blob,
+  parse: (json: unknown) => T | undefined,
+): Promise<ApiResult<T>> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/admin${path}`, {
+      method: "PUT",
+      credentials: "include",
+      cache: "no-store",
+      headers: { accept: "application/json", "content-type": file.type },
+      body: file,
+    });
+  } catch {
+    return networkFailure();
+  }
+  let json: unknown;
+  try {
+    const text = await response.text();
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = undefined;
+  }
+  if (!response.ok)
+    return reportFailure(
+      normaliseFailure(response.status, json, response.headers.get("retry-after")),
+    );
+  const data = parse(json);
+  return data === undefined
+    ? {
+        ok: false,
+        code: "invalid_response",
+        message: "The server sent a reply we couldn’t read.",
+        status: response.status,
+      }
+    : { ok: true, data };
+}

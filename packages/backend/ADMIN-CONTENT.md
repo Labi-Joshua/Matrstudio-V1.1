@@ -87,3 +87,12 @@ Everything needs `settings:view` (read) or `settings:manage` (write), except Hom
 
 ## Other shared-file edits
 `auth/audit.ts` (new actions), `auth/limits.ts` (adminPreview, adminTestEmail, profileReportUser), `lib/auth-email-templates.ts` (`staff-message`), `notifications/create.ts` (`notificationStatement`), `routes/public-profile.ts` (hidden profiles), `routes/me.ts`, `routes/admin.ts`, `index.ts` (link check on the cron tick).
+
+## Added in the final admin pass
+
+- `GET /api/admin/topics` (any signed-in admin) -> `{ topics: [{ slug, name }] }`: the live topic taxonomy, so topics added in Settings show up in every resource, path and review dropdown.
+- Images: `PUT /paths/:id/cover` and `PUT /resources/:id/thumbnail` (guards `paths:manage` / `resources:manage`). The request body is the image itself (Content-Type image/\*); PNG, JPEG or WebP by magic bytes only, at most 150 KB (`400 image_invalid`, `413 image_too_large`). `DELETE` on the same paths removes it. Both answer with the updated path or resource. R2 is not enabled: the image is stored as a `data:` URL in the row, and **all** storage goes through `storeImage` / `removeImage` in `src/content/images.ts`, so moving to R2 is a change to those two functions.
+- Metrics: path rows, the drop-off lesson, path detail lessons and "most saved" now carry `title` (null when the catalogue has no match), so the screens show names, not slugs.
+- Learner notification kinds for review decisions are dedicated (migration `0016`): `submission-approved`, `submission-changes`, `submission-declined`, `profile-hidden`, `profile-report-actioned`.
+- Role change (`PUT /team/:id/roles`) emails the person (`admin-role-changed`) after the sessions are revoked.
+- Nudge rules stay **stored only** (the Settings screen says so). Library "most opened" and "no-result searches" stay `available: false` until the learner app records them.

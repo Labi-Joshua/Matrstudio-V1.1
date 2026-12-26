@@ -8,7 +8,7 @@ on:
       worker:
         description: Which Worker to roll back.
         type: choice
-        options: [web, backend]
+        options: [web, backend, admin]
         required: true
       version_id:
         description: Version to roll back to. Leave empty for the previous version.
@@ -49,7 +49,7 @@ jobs:
           VERSION_ID: ${{ inputs.version_id }}
           REASON: ${{ inputs.reason }}
         run: |
-          if [ "$WORKER" = backend ]; then dir=packages/backend; else dir=apps/web; fi
+          case "$WORKER" in backend) dir=packages/backend ;; admin) dir=apps/admin ;; *) dir=apps/web ;; esac
           cd "$dir"
           if [ -n "$VERSION_ID" ]; then
             pnpm exec wrangler rollback "$VERSION_ID" --message "$REASON" --yes
@@ -60,4 +60,4 @@ jobs:
         env:
           WORKER: ${{ inputs.worker }}
         run: |
-          if [ "$WORKER" = backend ]; then bash .github/scripts/smoke.sh api; else bash .github/scripts/smoke.sh web; fi
+          case "$WORKER" in backend) bash .github/scripts/smoke.sh api ;; admin) bash .github/scripts/smoke.sh admin ;; *) bash .github/scripts/smoke.sh web ;; esac

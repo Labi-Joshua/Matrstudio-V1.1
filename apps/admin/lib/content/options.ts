@@ -16,19 +16,6 @@ export const LEVEL_OPTIONS: { value: Level; label: string }[] = [
   { value: "all", label: "All levels" },
 ];
 
-/** The nine topics the API seeds (names as the API returns them). Topics added in Settings are not listed here yet. */
-export const TOPIC_OPTIONS = [
-  "UI/UX",
-  "Brand",
-  "Product",
-  "SEO",
-  "Social media design",
-  "Design systems",
-  "Dev handoff",
-  "Motion",
-  "Research",
-];
-
 export const LICENSE_OPTIONS = [
   "YouTube standard (link only)",
   "Open licence (CC BY)",

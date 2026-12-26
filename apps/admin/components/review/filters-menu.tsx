@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ListFilters } from "../../lib/review/api";
-import { TOPIC_OPTIONS } from "../../lib/review/options";
 import type { QueueKey } from "../../lib/review/types";
+import { useTopics } from "../../lib/topics";
 import { Field, Select } from "./fields";
 import { FilterIcon } from "./icons";
 import { Button, FOCUS } from "./ui";
@@ -33,6 +33,7 @@ export function FiltersMenu({
   value: Pick<ListFilters, "status" | "topic">;
   onApply: (next: Pick<ListFilters, "status" | "topic">) => void;
 }) {
+  const topics = useTopics();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const wrap = useRef<HTMLDivElement>(null);
@@ -91,7 +92,7 @@ export function FiltersMenu({
                 id="rv-f-topic"
                 value={draft.topic ?? ""}
                 placeholder="Any topic"
-                options={TOPIC_OPTIONS}
+                options={topics}
                 onChange={(e) => setDraft({ ...draft, topic: e.target.value || undefined })}
               />
             </Field>

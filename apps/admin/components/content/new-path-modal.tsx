@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createPath } from "../../lib/content/api";
-import { LEVEL_OPTIONS, TOPIC_OPTIONS } from "../../lib/content/options";
+import { LEVEL_OPTIONS } from "../../lib/content/options";
+import { useTopicNames } from "../../lib/topics";
 import { Modal, ModalActions } from "./modal";
 import { Field, PathIcon, Select, TextArea, TextInput } from "./ui";
 
 /** PT2 (643:6107): the basics. The path starts as a draft and opens in the editor. */
 export function NewPathModal({ onClose }: { onClose: () => void }) {
+  const topicNames = useTopicNames();
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -104,7 +106,7 @@ export function NewPathModal({ onClose }: { onClose: () => void }) {
                   onChange={(e) => setTopic(e.target.value)}
                 >
                   <option value="">Choose a topic</option>
-                  {TOPIC_OPTIONS.map((t) => (
+                  {topicNames.map((t) => (
                     <option key={t} value={t}>
                       {t}
                     </option>

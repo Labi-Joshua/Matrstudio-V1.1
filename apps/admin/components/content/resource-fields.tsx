@@ -1,15 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { removeResourceThumbnail, setResourceThumbnail } from "../../lib/content/api";
 import { durationLabel, metaLine, parseMinutes } from "../../lib/content/format";
-import {
-  LEVEL_OPTIONS,
-  LICENSE_OPTIONS,
-  labelOf,
-  TOPIC_OPTIONS,
-  TYPE_OPTIONS,
-} from "../../lib/content/options";
+import { LEVEL_OPTIONS, LICENSE_OPTIONS, labelOf, TYPE_OPTIONS } from "../../lib/content/options";
 import type { Level, ResourceType } from "../../lib/content/types";
+import { useTopicNames } from "../../lib/topics";
+import { ImageUpload } from "./image-upload";
 import { Badge, Field, Panel, Select, TextArea, TextInput, Thumb, XIcon } from "./ui";
 
 export type Draft = {
@@ -43,6 +40,7 @@ export function RecordFields({
   errors: DraftErrors;
   onChange: Change;
 }) {
+  const topicNames = useTopicNames();
   const withCurrent = (list: string[], current: string) =>
     current && !list.includes(current) ? [current, ...list] : list;
   return (
@@ -97,7 +95,7 @@ export function RecordFields({
               onChange={(e) => onChange("topic", e.target.value)}
             >
               <option value="">Choose a topic</option>
-              {withCurrent(TOPIC_OPTIONS, draft.topic).map((t) => (
+              {withCurrent(topicNames, draft.topic).map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
@@ -219,10 +217,13 @@ export function LearnerFields({
   draft,
   errors,
   onChange,
+  resourceId,
 }: {
   draft: Draft;
   errors: DraftErrors;
   onChange: Change;
+  /** Set on the edit screen: the thumbnail can be uploaded once the resource exists. */
+  resourceId?: string;
 }) {
   return (
     <Panel title="What learners see">
@@ -254,6 +255,23 @@ export function LearnerFields({
             />
           )}
         </Field>
+        {resourceId ? (
+          <ImageUpload
+            label="Thumbnail"
+            value={draft.thumbnail}
+            shape="aspect-video w-full max-w-[280px]"
+            onSet={async (file) => {
+              const r = await setResourceThumbnail(resourceId, file);
+              if (r.ok) onChange("thumbnail", r.data.thumbnail);
+              return r.ok ? { ok: true, data: r.data.thumbnail } : r;
+            }}
+            onRemove={async () => {
+              const r = await removeResourceThumbnail(resourceId);
+              if (r.ok) onChange("thumbnail", r.data.thumbnail);
+              return r.ok ? { ok: true, data: r.data.thumbnail } : r;
+            }}
+          />
+        ) : null}
       </div>
     </Panel>
   );

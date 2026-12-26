@@ -229,7 +229,7 @@ export const suggestType = (host: string): "video" | "article" =>
 // --- thumbnails ----------------------------------------------------------------------------------
 export const MAX_THUMB_BYTES = 150 * 1024;
 
-const b64 = (bytes: Uint8Array) => {
+export const b64 = (bytes: Uint8Array) => {
   let s = "";
   for (let i = 0; i < bytes.length; i += 0x8000)
     s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));

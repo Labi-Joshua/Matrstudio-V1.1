@@ -20,3 +20,8 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 run_worker_first = ["/*", "!/_next/*", "!/images/*"]
+
+# Worker logs and traces in the Cloudflare dashboard. The Worker logs reasons only, never tokens,
+# cookies or request bodies (apps/admin/worker/security.test.ts and the backend tests cover this).
+[observability]
+enabled = true

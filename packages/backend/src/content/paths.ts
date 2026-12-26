@@ -137,8 +137,8 @@ export async function pathDoc(db: D1Database, p: PathRow) {
     showInExplore: p.show_in_explore === 1,
     certificate: p.certificate === 1,
     inviteOnly: p.invite_only === 1,
-    // Only a same-origin image can show under the admin CSP; a cover URL is not supported yet.
-    coverUrl: p.cover?.startsWith("/") ? p.cover : null,
+    // Only a same-origin or data: image can show under the admin CSP (see content/images.ts).
+    coverUrl: p.cover?.startsWith("/") || p.cover?.startsWith("data:image/") ? p.cover : null,
     learners: stats.enrolled,
     inProgress: stats.inProgress,
     certificatesIssued: stats.certificatesIssued,

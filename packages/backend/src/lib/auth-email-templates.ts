@@ -34,6 +34,7 @@ export type AuthEmailMessage =
   // Admin portal. The link is built by the producer on PUBLIC_ADMIN_URL.
   | { type: "admin-invite"; to: string; link: string; invitedBy: string | null; role: string }
   | { type: "admin-signin-paused"; to: string; when: string; device: string }
+  | { type: "admin-role-changed"; to: string; role: string; changedBy: string | null }
   // Plain staff-written message (review outcomes, template test sends). Escaped when rendered.
   | { type: "staff-message"; to: string; subject: string; message: string };
 
@@ -370,6 +371,16 @@ export function renderAuthEmail(webUrl: string, msg: AuthEmailMessage) {
         title: oneLine(msg.subject),
         body: msg.message,
         footerReason: ACCOUNT_REASON,
+      });
+    case "admin-role-changed":
+      return render(webUrl, {
+        subject: "Your Matr Studio admin role changed",
+        preview: `Your role is now ${msg.role}.`,
+        tag: "Role changed",
+        title: "Your admin role changed.",
+        body: `${msg.changedBy ?? "A Super admin"} changed your Matr Studio admin role. You are now ${msg.role}. You’ve been signed out everywhere, so sign in again to see what you can open.`,
+        note: "Didn’t expect this? Tell a Super admin right away.",
+        footerReason: "You’re getting this because you have a Matr Studio admin account.",
       });
     case "admin-signin-paused":
       return render(webUrl, {

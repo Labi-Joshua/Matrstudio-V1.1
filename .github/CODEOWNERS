@@ -9,3 +9,12 @@
 /packages/backend/src/auth/    @Labi-Joshua
 /apps/web/worker/              @Labi-Joshua
 /docs/SECURITY-AUTH.md         @Labi-Joshua
+
+# The admin portal: its Worker, its API routes and the guards in front of them
+/apps/admin/worker/            @Labi-Joshua
+/apps/admin/wrangler.toml      @Labi-Joshua
+/packages/backend/src/routes/admin*.ts  @Labi-Joshua
+/packages/backend/src/middleware/  @Labi-Joshua
+/packages/backend/ADMIN-*.md   @Labi-Joshua
+/docs/ADMIN-SECURITY-CHECKLIST.md  @Labi-Joshua
+/scripts/                      @Labi-Joshua

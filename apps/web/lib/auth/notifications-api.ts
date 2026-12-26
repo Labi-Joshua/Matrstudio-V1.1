@@ -14,6 +14,11 @@ export const API_NOTIFICATION_KINDS = [
   "support-reply",
   "report-fixed",
   "report-cant-reproduce",
+  "submission-approved",
+  "submission-changes",
+  "submission-declined",
+  "profile-hidden",
+  "profile-report-actioned",
 ] as const;
 export type ApiNotificationKind = (typeof API_NOTIFICATION_KINDS)[number];
 

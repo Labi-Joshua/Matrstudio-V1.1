@@ -251,11 +251,12 @@ function parseAtRisk(v: unknown): AtRiskLearner | undefined {
   const name = str(v.name);
   const last = str(v.lastActivityAt);
   if (!id || name === undefined || !last) return undefined;
-  const path = str(v.pathSlug);
+  const path =
+    str(v.pathTitle) ?? (str(v.pathSlug) ? humanise(str(v.pathSlug) as string) : undefined);
   return {
     id,
     name,
-    reason: `Quiet since ${since(last)}${path ? ` on ${humanise(path)}` : ""}`,
+    reason: `Quiet since ${since(last)}${path ? ` on ${path}` : ""}`,
     href: ADMIN_ROUTES.userDetail(id),
   };
 }
@@ -365,14 +366,15 @@ function parsePathRow(v: unknown): PathRow | undefined {
   const hours = isRecord(v.avgHoursToFinish) ? numOrNull(v.avgHoursToFinish.value) : null;
   const drop = isRecord(v.dropOffLesson) ? v.dropOffLesson : null;
   const lessonId = drop ? str(drop.lessonId) : undefined;
+  const dropTitle = drop ? str(drop.title) : undefined;
   return {
     id: slug,
-    title: humanise(slug),
+    title: str(v.title) ?? humanise(slug),
     lessons: 0,
     started,
     completionRate: rate,
     avgMinutes: hours === null ? null : Math.round(hours * 60),
-    dropLesson: lessonId ? humanise(lessonId) : null,
+    dropLesson: dropTitle ?? (lessonId ? humanise(lessonId) : null),
     dropLearners: drop ? numOrNull(drop.learners) : null,
   };
 }
@@ -398,7 +400,7 @@ export function parsePathDetail(json: unknown): PathDetail | undefined {
     const count = num(s.learners);
     const id = str(s.lessonId);
     return number !== undefined && count !== undefined
-      ? { number, title: id ? humanise(id) : "", count }
+      ? { number, title: str(s.title) ?? (id ? humanise(id) : ""), count }
       : undefined;
   });
   if (!slug || !stats || !steps) return undefined;
@@ -412,7 +414,7 @@ export function parsePathDetail(json: unknown): PathDetail | undefined {
   }
   return {
     id: slug,
-    title: humanise(slug),
+    title: str(json.title) ?? humanise(slug),
     lessons: steps.length,
     level: "",
     stats,
@@ -430,7 +432,7 @@ export function parseLibrary(json: unknown): LibraryMetrics | undefined {
     if (!isRecord(v)) return undefined;
     const id = str(v.resourceId);
     const count = num(v.saves);
-    return id && count !== undefined ? { id, title: id, count } : undefined;
+    return id && count !== undefined ? { id, title: str(v.title) ?? id, count } : undefined;
   });
   if (!mostSaved) return undefined;
   return {

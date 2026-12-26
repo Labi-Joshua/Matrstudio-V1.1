@@ -1,4 +1,5 @@
 import { type ApiResult, adminRequest, ignoreBody, isRecord } from "../api";
+import { resetTopics } from "../topics";
 import {
   parseHomeCuration,
   parseNudgeRules,
@@ -42,19 +43,34 @@ export const getAccess = (o: Signal = {}) => adminRequest("GET", "/me", parseAcc
 
 export const listTaxonomy = (o: Signal = {}) =>
   adminRequest("GET", "/settings/taxonomy", parseTaxonomy, o);
-export const createTaxonomy = (body: { name: string; kind: TaxonomyKind }) =>
-  adminRequest("POST", "/settings/taxonomy", parseTaxonomyItem, { body });
-export const renameTaxonomy = (id: string, name: string) =>
-  adminRequest("PATCH", `/settings/taxonomy/${enc(id)}`, parseTaxonomyItem, { body: { name } });
+/** Runs after a taxonomy change succeeds, so the topic dropdowns elsewhere refetch the list. */
+const topicsChanged = <T extends { ok: boolean }>(result: T): T => {
+  if (result.ok) resetTopics();
+  return result;
+};
+export const createTaxonomy = async (body: { name: string; kind: TaxonomyKind }) =>
+  topicsChanged(await adminRequest("POST", "/settings/taxonomy", parseTaxonomyItem, { body }));
+export const renameTaxonomy = async (id: string, name: string) =>
+  topicsChanged(
+    await adminRequest("PATCH", `/settings/taxonomy/${enc(id)}`, parseTaxonomyItem, {
+      body: { name },
+    }),
+  );
 export const taxonomyUsage = (id: string, o: Signal = {}): Promise<ApiResult<TaxonomyUsage>> =>
   adminRequest("GET", `/settings/taxonomy/${enc(id)}/usage`, parseUsage, o);
-export const mergeTaxonomy = (id: string, into: string) =>
-  adminRequest("POST", `/settings/taxonomy/${enc(id)}/merge`, ignoreBody, { body: { into } });
+export const mergeTaxonomy = async (id: string, into: string) =>
+  topicsChanged(
+    await adminRequest("POST", `/settings/taxonomy/${enc(id)}/merge`, ignoreBody, {
+      body: { into },
+    }),
+  );
 /** `into` set = move items to that entry; omitted = just remove the tag from items. */
-export const deleteTaxonomy = (id: string, into?: string) =>
-  adminRequest("DELETE", `/settings/taxonomy/${enc(id)}`, ignoreBody, {
-    body: into ? { mode: "move", into } : { mode: "remove" },
-  });
+export const deleteTaxonomy = async (id: string, into?: string) =>
+  topicsChanged(
+    await adminRequest("DELETE", `/settings/taxonomy/${enc(id)}`, ignoreBody, {
+      body: into ? { mode: "move", into } : { mode: "remove" },
+    }),
+  );
 
 export const getHomeCuration = (o: Signal = {}) =>
   adminRequest("GET", "/settings/home-curation", parseHomeCuration, o);

@@ -357,6 +357,11 @@ export const NOTIFICATION_KINDS = [
   "support-reply",
   "report-fixed",
   "report-cant-reproduce",
+  "submission-approved",
+  "submission-changes",
+  "submission-declined",
+  "profile-hidden",
+  "profile-report-actioned",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 export const NOTIFICATIONS_LIMIT = 50;

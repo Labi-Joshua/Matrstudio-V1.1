@@ -273,10 +273,20 @@ adminDashboard.get("/", requireAdmin("dashboard", "view"), async (c) => {
         last_activity_at: string;
         done: number;
       }>();
+    const slugs = [...new Set(rows.results.map((r) => r.path_slug))];
+    const titles = new Map<string, string>();
+    if (slugs.length > 0) {
+      const found = await db
+        .prepare(`SELECT slug, title FROM paths WHERE slug IN (${slugs.map(() => "?").join(",")})`)
+        .bind(...slugs)
+        .all<{ slug: string; title: string }>();
+      for (const x of found.results) titles.set(x.slug, x.title);
+    }
     atRisk = rows.results.map((r) => ({
       userId: r.user_id,
       name: r.name,
       pathSlug: r.path_slug,
+      pathTitle: titles.get(r.path_slug) ?? null,
       lastActivityAt: r.last_activity_at,
       lessonsDone: r.done,
     }));

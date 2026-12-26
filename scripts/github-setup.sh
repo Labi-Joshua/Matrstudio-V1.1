@@ -40,6 +40,9 @@ echo "- Dependabot alerts and security updates"
 api -X PUT "repos/$repo/vulnerability-alerts"
 api -X PUT "repos/$repo/automated-security-fixes"
 
+echo "- private vulnerability reporting"
+api -X PUT "repos/$repo/private-vulnerability-reporting" || echo "  (could not enable it here: Settings > Code security)"
+
 echo "- production environment: deployable from main only"
 api -X PUT "repos/$repo/environments/production" --input - <<'JSON'
 { "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
@@ -64,3 +67,5 @@ else
 fi
 
 echo "Done. From now on main only changes through a pull request."
+echo "The admin Worker deploy is opt-in. When the Cloudflare Access values are set (docs/ADMIN-SECURITY-CHECKLIST.md), run:"
+echo "  bash scripts/github-admin-enable.sh"

@@ -34,6 +34,11 @@ const KIND_LOOK: Record<NotificationKind, { icon: typeof RouteIcon; tone: string
   "support-reply": { icon: MessageIcon, tone: "bg-bg-fill2 text-text-secondary" },
   "report-fixed": { icon: WrenchIcon, tone: "bg-success-focus text-success-text" },
   "report-cant-reproduce": { icon: HelpCircleIcon, tone: "bg-bg-fill2 text-text-secondary" },
+  "submission-approved": { icon: CircleCheckIcon, tone: "bg-success-focus text-success-text" },
+  "submission-changes": { icon: AlertCircleIcon, tone: "bg-warning-focus text-warning-text" },
+  "submission-declined": { icon: AlertCircleIcon, tone: "bg-bg-fill2 text-text-secondary" },
+  "profile-hidden": { icon: AlertCircleIcon, tone: "bg-warning-focus text-warning-text" },
+  "profile-report-actioned": { icon: WrenchIcon, tone: "bg-success-focus text-success-text" },
 };
 
 export function NotificationRow({

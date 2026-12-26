@@ -1,5 +1,5 @@
 // Figma "Footer" (937:27168) and the Privacy footer (977:32587): always dark, in both themes.
-// Learn / Matr Studio / Legal columns, the theme switch and a row of illustrated objects.
+// Matr Studio / Legal columns, the theme switch and a row of illustrated objects.
 import Link from "next/link";
 import { ROUTES } from "../../lib/routes";
 import { FooterArt } from "./footer-art";
@@ -7,16 +7,9 @@ import { ThemeSwitch } from "./theme-controls";
 
 const COLUMNS = [
   {
-    title: "Learn",
-    links: [
-      { label: "Paths", href: ROUTES.app.paths },
-      { label: "Library", href: ROUTES.app.library },
-      { label: "Submit a resource", href: ROUTES.app.submit },
-    ],
-  },
-  {
     title: "Matr Studio",
     links: [
+      { label: "Submit a resource", href: ROUTES.app.submit },
       { label: "Our mission", href: ROUTES.mission },
       { label: "Help centre", href: ROUTES.app.help },
     ],

@@ -62,6 +62,8 @@ export const LIMITS = {
   adminInvitesAdmin: { limit: 10, windowSec: 3600 },
   adminExportAdmin: { limit: 20, windowSec: 3600 },
   adminSupportWrite: { limit: 200, windowSec: 3600 },
+  /** Handoff ticket exchange attempts per network (the ticket is 256 random bits; this stops hammering). */
+  adminHandoffIp: { limit: 30, windowSec: 900 },
   /** One "sign-in paused" email per window per admin. */
   adminPausedNotice: { limit: 1, windowSec: 900 },
   /** Global search in the portal shell, per admin. */

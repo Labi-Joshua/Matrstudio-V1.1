@@ -107,6 +107,20 @@ first; the identity must match the admin account's email.
 Sign in at `http://localhost:4210/sign-in` with the email and password, then the code from
 `dev-totp.mjs`. Idle sessions end after 30 minutes.
 
+### 7b. Signing in from the learner sign-in screen
+
+Admins can also start at the learner sign-in page. Locally that needs the web app next to the other three:
+
+1. Add to `packages/backend/.dev.vars`: `ALLOWED_ORIGINS=http://localhost:4210,http://localhost:3000` (the web
+   origin joins the list; the admin origin stays admin-only on the API) and keep `PUBLIC_ADMIN_URL=http://localhost:4210`,
+   `PUBLIC_WEB_URL=http://localhost:3000`. Restart the Worker.
+2. Build and serve the web app on port 3000 with `/api/*` forwarded to the Worker: `pnpm --filter @matr/web build`
+   then `node apps/web/scripts/dev-server.mjs` (third and fourth terminals alongside the admin dev server).
+3. Open `http://localhost:3000/sign-in`, enter the admin email and password. The learner check fails, the screen asks
+   for the 2-step code (`node packages/backend/scripts/dev-totp.mjs "<key>"`), and then the browser lands on
+   `http://localhost:4210/handoff?ticket=...`, which signs you in (the dev server adds the Access stand-in header) and
+   opens the dashboard. A wrong email or password shows the normal learner error, whoever it was.
+
 ## 8. Optional sample data
 
 Learners, tickets, submissions and a waitlist can be added with plain SQL through

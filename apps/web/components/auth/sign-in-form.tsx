@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useEffect, useReducer, useRef, useState } from "react";
+import { afterLearnerFailure, type GateChallenge } from "../../lib/auth/admin-gate";
 import { requestMagicLink, sendVerificationEmail, signInWithEmail } from "../../lib/auth/api";
 import { authErrorCopy, formatWait } from "../../lib/auth/messages";
 import { initialSignInState, type SignInNotice, signInReducer } from "../../lib/auth/sign-in-state";
@@ -10,6 +11,7 @@ import { formatCountdown, useCountdown } from "../../lib/auth/use-countdown";
 import { useGoAfterSignIn, useRedirectIfAuthenticated } from "../../lib/auth/use-me";
 import { normaliseEmail, validateCurrentPassword, validateEmail } from "../../lib/auth/validation";
 import { ROUTES } from "../../lib/routes";
+import { AdminCodeStep } from "./admin-code-step";
 import { Banner, bannerActionClasses, ToastRegion } from "./banner";
 import { AuthLink, Button, TextButton } from "./button";
 import { Checkbox, PasswordField, TextField } from "./field";
@@ -29,6 +31,8 @@ export function SignInForm() {
   const [remember, setRemember] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  // Set only after the API accepted an admin password: the screen then asks for the 2-step code.
+  const [gate, setGate] = useState<{ email: string; challenge: GateChallenge } | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captcha = useRef<TurnstileHandle>(null);
   const emailInput = useRef<HTMLInputElement>(null);
@@ -86,7 +90,16 @@ export function SignInForm() {
       await goAfterSignIn();
       return;
     }
-    dispatch({ type: "failed", failure: result, email: cleanEmail });
+    // Wrong email or password: it may still be an admin's. The gate answers with the same failure
+    // for everyone else, so the outcome looks identical for unknown emails, wrong passwords and learners.
+    const outcome = await afterLearnerFailure(result, { email: cleanEmail, password });
+    if (outcome.kind === "code_step") {
+      setPassword("");
+      setGate({ email: cleanEmail, challenge: outcome.challenge });
+      dispatch({ type: "code_step" });
+      return;
+    }
+    dispatch({ type: "failed", failure: outcome.failure, email: cleanEmail });
   }
 
   async function sendMagicLink() {
@@ -108,6 +121,19 @@ export function SignInForm() {
     dispatch({ type: "resend_start" });
     const result = await sendVerificationEmail({ email: to });
     dispatch({ type: "resend_done", result });
+  }
+
+  if (gate) {
+    return (
+      <AdminCodeStep
+        email={gate.email}
+        gate={gate.challenge}
+        onBack={(why) => {
+          setGate(null);
+          if (why === "expired") dispatch({ type: "gate_expired" });
+        }}
+      />
+    );
   }
 
   const wrongCredentials = notice?.kind === "wrong_credentials";
@@ -312,6 +338,12 @@ function SignInToast({
         <Banner tone="info" title="Check your inbox" onDismiss={onDismiss}>
           If an account exists for that email, we’ve sent a link to sign in. It expires in 15
           minutes.
+        </Banner>
+      );
+    case "gate_expired":
+      return (
+        <Banner tone="warning" title="That took too long" onDismiss={onDismiss}>
+          Enter your email and password again.
         </Banner>
       );
     case "google_failed":

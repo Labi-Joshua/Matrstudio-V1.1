@@ -8,6 +8,7 @@ export const ADMIN_ROUTES = {
   home: "/",
   signIn: "/sign-in",
   twoStep: "/sign-in/two-step",
+  handoff: "/handoff",
   acceptInvite: "/accept-invite",
   dashboard: "/dashboard",
   metrics: "/metrics",

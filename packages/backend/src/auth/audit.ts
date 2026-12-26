@@ -58,6 +58,8 @@ export type AuditAction =
   | "admin.signin.failure"
   | "admin.signin.access_mismatch"
   | "admin.signin.paused"
+  | "admin.gate.password_ok"
+  | "admin.gate.handoff_issued"
   | "admin.mfa.success"
   | "admin.mfa.failure"
   | "admin.backup_code.used"

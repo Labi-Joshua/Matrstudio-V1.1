@@ -11,6 +11,8 @@ export const adminKeys = {
   mfaWait: (adminId: string) => `adm:mfa:wait:${adminId}`,
   notice: (adminId: string) => `adm:notice:${adminId}`,
   invite: (ipref: string) => `adm:inv:ip:${ipref}`,
+  handoffIp: (ipref: string) => `adm:ho:ip:${ipref}`,
+  gateCodeIp: (ipref: string) => `adm:gate:ip:${ipref}`,
 };
 
 /**

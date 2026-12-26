@@ -222,3 +222,18 @@ export function parseSearch(json: unknown): SearchData | undefined {
 
 export const searchAdmin = (query: string, signal?: AbortSignal) =>
   adminRequest("GET", `/search?q=${encodeURIComponent(query)}`, parseSearch, { signal });
+
+/**
+ * POST /handoff: swaps the 60 second ticket from the learner sign-in screen for the admin session.
+ * Runs only here, on the admin origin behind Cloudflare Access; the answer sets the session cookie.
+ */
+export const exchangeHandoff = (ticket: string): Promise<ApiResult<{ admin: AdminMe }>> =>
+  adminRequest(
+    "POST",
+    "/handoff",
+    (j) => {
+      const w = parseAdminWrapper(j);
+      return w ? { admin: w.admin } : undefined;
+    },
+    { body: { ticket } },
+  );

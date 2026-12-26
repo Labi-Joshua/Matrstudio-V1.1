@@ -5,8 +5,8 @@ import { bootstrapSuperAdmin } from "./auth/admin-invites";
 import { purgeStaleLimits } from "./auth/limits";
 import { runAdminAccessTick } from "./cron/admin-access";
 import { deleteStaleUnconfirmed, isCleanupTick } from "./cron/cleanup";
-import { autoResolveWaiting } from "./cron/support";
 import { runLinkChecks } from "./cron/link-check";
+import { autoResolveWaiting } from "./cron/support";
 import { checkUsage } from "./cron/usage-monitor";
 import type { AppEnv, Bindings } from "./env";
 import type { AuthEmailMessage } from "./lib/auth-email-templates";
@@ -21,6 +21,7 @@ import {
 } from "./middleware/security";
 import { handleAuthEmailBatch } from "./queue/auth-email";
 import { admin } from "./routes/admin";
+import { adminGate } from "./routes/admin-gate";
 import { health } from "./routes/health";
 import { me } from "./routes/me";
 import { publicProfiles } from "./routes/public-profile";
@@ -57,6 +58,8 @@ const PADDED_PATHS = new Set([
   "/api/auth/send-verification-email",
 ]);
 
+// Registered before the Better Auth catch-all below, which would otherwise swallow it.
+app.route("/api/auth/admin-gate", adminGate);
 app.on(["GET", "POST"], "/api/auth/*", async (c) => {
   const started = Date.now();
   const res = await getAuth(c.env).handler(c.req.raw);

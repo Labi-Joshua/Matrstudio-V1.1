@@ -1,6 +1,7 @@
 import {
   type AdminMeResponse,
   adminChangePasswordSchema,
+  adminHandoffSchema,
   adminInviteAcceptSchema,
   adminInviteEnrolSchema,
   adminMfaSchema,
@@ -13,6 +14,7 @@ import { type Context, Hono } from "hono";
 import type { ZodType } from "zod";
 import { type AccessEnv, requireAccess } from "../auth/access";
 import { checkSecondFactor } from "../auth/admin-factor";
+import { consumeGateTicket } from "../auth/admin-gate";
 import {
   type AdminCtx,
   requireAdmin,
@@ -65,12 +67,12 @@ import { enqueueAuthEmail } from "../queue/auth-email";
 import { adminAudit } from "./admin-audit";
 import { adminDashboard } from "./admin-dashboard";
 import { adminMetrics } from "./admin-metrics";
-import { adminRoles } from "./admin-roles";
-import { adminShell, shellCounts } from "./admin-shell";
 import { adminPaths } from "./admin-paths";
 import { adminResources } from "./admin-resources";
 import { adminReview } from "./admin-review";
+import { adminRoles } from "./admin-roles";
 import { adminSettings } from "./admin-settings";
+import { adminShell, shellCounts } from "./admin-shell";
 import { adminSupport } from "./admin-support";
 import { adminSupportInbox } from "./admin-support-inbox";
 import { adminTeam } from "./admin-team";
@@ -117,13 +119,13 @@ const minFloorMs = (env: Bindings) =>
     : 400;
 
 /** Pads a response so a known and an unknown account cannot be told apart by timing. */
-async function padded<T>(env: Bindings, started: number, value: T): Promise<T> {
+export async function padded<T>(env: Bindings, started: number, value: T): Promise<T> {
   const wait = minFloorMs(env) - (Date.now() - started);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   return value;
 }
 
-const scryptParams = (env: Bindings) => ({
+export const scryptParams = (env: Bindings) => ({
   ...SCRYPT_DEFAULTS,
   N:
     env.ENVIRONMENT !== "production" && env.PASSWORD_SCRYPT_N
@@ -133,7 +135,7 @@ const scryptParams = (env: Bindings) => ({
 
 // A real hash of a throwaway password, so an unknown account costs the same scrypt run as a known one.
 const dummyHashes = new Map<number, Promise<string>>();
-const dummyHash = (env: Bindings) => {
+export const dummyHash = (env: Bindings) => {
   const p = scryptParams(env);
   let h = dummyHashes.get(p.N);
   if (!h) {
@@ -143,7 +145,7 @@ const dummyHash = (env: Bindings) => {
   return h;
 };
 
-const ipRef = async (env: Bindings, h: Headers) =>
+export const ipRef = async (env: Bindings, h: Headers) =>
   (await sha256Hex(`${env.BETTER_AUTH_SECRET}:ip:${clientIp(h)}`)).slice(0, 24);
 
 const audit = (c: C, e: Parameters<typeof writeAudit>[1]) =>
@@ -165,7 +167,7 @@ const paused = (c: C, retryAfterSeconds: number) => {
   );
 };
 
-type AdminRow = {
+export type AdminRow = {
   id: string;
   email: string;
   name: string;
@@ -179,7 +181,7 @@ type AdminRow = {
   access_expires_at: number | null;
 };
 
-const ADMIN_COLS =
+export const ADMIN_COLS =
   "id, email, name, password_hash, role_id, status, totp_secret_enc, totp_pending_enc, totp_enrolled_at, totp_last_step, access_expires_at";
 
 /** One "sign-in paused" email per window per admin (design: Sign-in paused). */
@@ -401,6 +403,61 @@ admin.post("/sign-in/mfa", async (c) => {
     admin: await buildMe(c.env, found.admin, fresh?.session ?? found.session),
     backupCodesRemaining: await remainingBackupCodes(c.env.DB, a.id),
   });
+});
+
+// Hand-off from the learner sign-in screen (matrstudio.com). The password and 2-step code were checked
+// by /api/auth/admin-gate/*, which is not behind Access; this route IS (requireAccess runs on every
+// /api/admin route), so the admin session is only ever created on an Access-verified request, and the
+// Access email must equal the admin's. The ticket is single use (one conditional UPDATE) and 60 s long.
+// Every failure answers the same 401 invalid_ticket.
+admin.post("/handoff", async (c) => {
+  const body = await parse(c, adminHandoffSchema);
+  if (!body) return invalidRequest(c);
+  const h = c.req.raw.headers;
+  const ipHit = await hit(
+    c.env.DB,
+    adminKeys.handoffIp(await ipRef(c.env, h)),
+    LIMITS.adminHandoffIp,
+  );
+  if (!ipHit.allowed) return paused(c, ipHit.retryAfterSec);
+  const adminId = await consumeGateTicket(c.env, "handoff", body.ticket);
+  const bad = () =>
+    c.json(authError("invalid_ticket", "That sign-in link has expired. Sign in again."), 401);
+  if (!adminId) return bad();
+  const a = await c.env.DB.prepare(`SELECT ${ADMIN_COLS} FROM admin_users WHERE id = ?`)
+    .bind(adminId)
+    .first<AdminRow>();
+  const live =
+    a !== null &&
+    a.status === "active" &&
+    a.totp_enrolled_at !== null &&
+    (a.access_expires_at === null || a.access_expires_at > Math.floor(Date.now() / 1000));
+  if (!a || !live) return bad();
+  if (a.email !== c.get("accessEmail")) {
+    await audit(c, {
+      actor: a.id,
+      action: "admin.signin.access_mismatch",
+      meta: { where: "handoff" },
+    });
+    return bad();
+  }
+  await c.env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ? AND stage = 'mfa_pending'")
+    .bind(a.id)
+    .run();
+  const session = await createAdminSession(c.env, a.id, {
+    stage: "active",
+    ip: clientIp(h),
+    ua: c.req.header("user-agent"),
+    reauthNow: true,
+  });
+  await c.env.DB.prepare("UPDATE admin_users SET last_signin_at = unixepoch() WHERE id = ?")
+    .bind(a.id)
+    .run();
+  await audit(c, { actor: a.id, action: "admin.signin.success", meta: { via: "handoff" } });
+  const found = await loadAdminSession(c.env, session.token, "active");
+  if (!found) return bad();
+  c.header("Set-Cookie", adminSessionCookie(session.token, session.maxAgeSeconds));
+  return c.json({ admin: await buildMe(c.env, found.admin, found.session) });
 });
 
 admin.post("/sign-out", async (c) => {

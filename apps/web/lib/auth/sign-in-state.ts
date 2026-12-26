@@ -9,6 +9,7 @@ export type SignInNotice =
   | { kind: "captcha"; code: "captcha_required" | "captcha_failed" | "captcha_unavailable" }
   | { kind: "magic_link_sent" }
   | { kind: "google_failed" }
+  | { kind: "gate_expired" }
   | { kind: "error"; failure: ApiFailure };
 
 export type ResendStatus = "idle" | "sending" | "sent" | "limit" | "failed";
@@ -26,8 +27,10 @@ export type SignInAction =
   | { type: "magic_submit" }
   | { type: "failed"; failure: ApiFailure; email: string }
   | { type: "succeeded" }
+  | { type: "code_step" }
   | { type: "magic_sent" }
   | { type: "google_failed" }
+  | { type: "gate_expired" }
   | { type: "dismiss" }
   | { type: "unlock" }
   | { type: "resend_start" }
@@ -86,12 +89,16 @@ export function signInReducer(state: SignInState, action: SignInAction): SignInS
         notice: noticeFromFailure(action.failure, action.email),
       };
     }
+    case "code_step":
+      return { ...state, phase: "idle", notice: null };
     case "succeeded":
       return { ...state, phase: "redirecting", notice: null };
     case "magic_sent":
       return { ...state, phase: "idle", notice: { kind: "magic_link_sent" } };
     case "google_failed":
       return { ...state, notice: { kind: "google_failed" } };
+    case "gate_expired":
+      return { ...state, phase: "idle", notice: { kind: "gate_expired" } };
     case "dismiss":
       return { ...state, notice: null };
     case "unlock":

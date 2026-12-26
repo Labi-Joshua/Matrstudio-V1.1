@@ -132,3 +132,42 @@ hashes; before/after are role ids or states; never emails, tokens, passwords, co
 Admin UI (apps/*), passkeys, regenerating backup codes after sign-in, roles CRUD routes, a "you were removed" email (the
 design has none), and an alert pipeline for admin events. Access-denied attempts are logged to the Worker log only (an
 audit row per unauthenticated request would be a write-amplification risk).
+
+## Sign in from the learner screen
+
+Admins can start at the learner sign-in page (`matrstudio.com/sign-in`) as well as at
+`admin.matrstudio.com/sign-in` (still supported, unchanged). It is an entry-point change only: the admin session
+is still created solely on an Access-verified request, with the same password, 2-step code, limits and timeouts.
+
+Flow:
+
+1. The learner screen runs the normal learner sign-in. Only when that answers `INVALID_EMAIL_OR_PASSWORD` does it call
+   `POST /api/auth/admin-gate/password {email, password}` (web origin, not behind Access). A correct admin password
+   (active, 2-step enrolled, access not ended) returns `{status:"code_required", challenge, expiresInSeconds:300}`.
+   Anything else (unknown email, wrong password, learner, suspended, invited, expired access) returns the same
+   `401 INVALID_EMAIL_OR_PASSWORD` body after one scrypt run and at least the padded minimum time, so the screen cannot tell
+   an admin from anyone else. The screen then shows the learner's own "incorrect email or password".
+2. `POST /api/auth/admin-gate/code {challenge, code}` (authenticator or backup code) returns
+   `{status:"handoff", redirectUrl}` where `redirectUrl` is `<PUBLIC_ADMIN_URL>/handoff?ticket=...`, built only from the
+   server's `PUBLIC_ADMIN_URL`. Errors: `401 invalid_code`, `401 invalid_challenge` (unknown, used, expired,
+   admin no longer eligible: back to step 1), `429 too_many_attempts`.
+3. The browser goes to the admin app, behind Access. `POST /api/admin/handoff {ticket}` (Access verified by
+   `requireAccess` like every `/api/admin/**` route; Origin must be the admin origin) spends the ticket, requires the Access
+   email to equal the admin's email, and sets the real `__Host-ms_admin_session` cookie (fresh step-up, idle 30 min,
+   absolute 12 h). Every failure is `401 invalid_ticket`. The page `/handoff` removes the ticket from the address bar first.
+
+Tickets (table `admin_gate_tickets`, migration 0016): 256 random bits, only the SHA-256 hash is stored, spent by one
+conditional `UPDATE ... WHERE used_at IS NULL AND expires_at > now`, so they work once even under parallel requests.
+Challenge 5 minutes, handoff 60 seconds, one live ticket of each kind per admin. The gate never sets a cookie, so a
+learner cookie and an admin cookie stay separate (different name, table and audience).
+
+Limits are shared with `/api/admin/sign-in`: 5 password attempts per 15 minutes per email and 20 per IP; 5 wrong codes per
+15 minutes per admin with the 5/10/20 s delay (the challenge is ended at the 5th), a paused admin is blocked on both
+entrances, the owner gets the "paused" email, and the exchange is limited to 30 per 15 minutes per IP. Audit rows:
+`admin.signin.failure` (meta `where: "gate"`), `admin.gate.password_ok`, `admin.mfa.success|failure`,
+`admin.backup_code.used`, `admin.gate.handoff_issued`, and `admin.signin.success` (meta `via: "handoff"`) at the exchange.
+
+No new secrets or variables. The gate needs `PUBLIC_ADMIN_URL` to be the real admin origin (already required).
+Residual risk: the gate is on a public host, so unlike `/api/admin/sign-in` it is not shielded by Access and has no
+Turnstile (a Turnstile token is single use and the learner step has already consumed it). An attacker can guess
+passwords there at the limits above, and still needs the 2-step code and an Access login to get a session.

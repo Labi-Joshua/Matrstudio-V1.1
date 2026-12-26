@@ -37,6 +37,8 @@ export const SERVER_ERROR_CODES = [
   "saved_limit",
   "ticket_closed",
   "path_limit",
+  "invalid_code",
+  "invalid_challenge",
   "INVALID_EMAIL_OR_PASSWORD",
   "PASSWORD_TOO_SHORT",
   "PASSWORD_TOO_LONG",

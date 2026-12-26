@@ -202,6 +202,29 @@ export type AdminMeResponse = {
 };
 
 export type AdminSignInResponse = { status: "mfa_required" };
+/** Admin sign-in from the learner sign-in screen (POST /api/auth/admin-gate/*, no Cloudflare Access). */
+export const adminGatePasswordSchema = adminSignInSchema;
+export type AdminGatePasswordRequest = AdminSignInRequest;
+export type AdminGatePasswordResponse = {
+  status: "code_required";
+  /** Opaque, single-use, 5 minutes. Sent back with the 2-step code. */
+  challenge: string;
+  expiresInSeconds: number;
+};
+export const adminGateCodeSchema = z
+  .object({ challenge: z.string().min(20).max(200), code: adminCodeSchema })
+  .strict();
+export type AdminGateCodeRequest = z.input<typeof adminGateCodeSchema>;
+export type AdminGateCodeResponse = {
+  status: "handoff";
+  /** https://admin.matrstudio.com/handoff?ticket=..., built by the server from PUBLIC_ADMIN_URL only. */
+  redirectUrl: string;
+};
+/** POST /api/admin/handoff (behind Access): swaps the 60 second ticket for the admin session. */
+export const adminHandoffSchema = z.object({ ticket: z.string().min(20).max(200) }).strict();
+export type AdminHandoffRequest = z.input<typeof adminHandoffSchema>;
+export type AdminHandoffResponse = { admin: AdminMeResponse };
+
 export type AdminMfaResponse = { admin: AdminMeResponse; backupCodesRemaining: number };
 export type AdminReauthResponse = { lastReauthAt: number };
 export type AdminInviteCheckResponse = {
@@ -651,7 +674,7 @@ export type PathErrorBody = {
   message: string;
   retryAfterSeconds?: number;
 };
+export * from "./admin-content";
 export * from "./admin-people";
 export * from "./admin-team";
-export * from "./admin-content";
 export * from "./settings";

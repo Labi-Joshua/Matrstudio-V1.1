@@ -205,3 +205,13 @@ adminShell.get("/search", requireAdminSession, async (c: C) => {
   }
   return c.json(out);
 });
+
+// --- topics ------------------------------------------------------------------------------------
+// The topic list for every dropdown (resources, paths, review filters): the live taxonomy, so a topic
+// added in Settings shows up everywhere. Names and slugs only, so any signed-in admin may read it.
+adminShell.get("/topics", requireAdminSession, async (c) => {
+  const rows = await c.env.DB.prepare(
+    "SELECT slug, name FROM taxonomy WHERE kind = 'topic' ORDER BY name COLLATE NOCASE LIMIT 500",
+  ).all<{ slug: string; name: string }>();
+  return c.json({ topics: rows.results });
+});

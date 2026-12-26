@@ -147,6 +147,9 @@ describe("admin team", () => {
     expect(ok.status).toBe(200);
     expect(ok.json.member).toMatchObject({ roleId: "curator", roleName: "Curator" });
     expect((await get(app, "/api/admin/me", STAFF, staff)).status).toBe(401);
+    expect(app.emails.filter((e) => e.type === "admin-role-changed")).toMatchObject([
+      { to: STAFF, role: "Curator" },
+    ]);
     const [entry] = app.audit("admin.role.assigned");
     expect(entry).toMatchObject({ actor: boss.adminId, target: staff.adminId });
     expect(JSON.parse(entry?.meta as string)).toMatchObject({

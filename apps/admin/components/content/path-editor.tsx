@@ -2,9 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { getPath } from "../../lib/content/api";
+import { getPath, removePathCover, setPathCover } from "../../lib/content/api";
 import { plural, savedAgo } from "../../lib/content/format";
-import { LEVEL_OPTIONS, TOPIC_OPTIONS } from "../../lib/content/options";
+import { LEVEL_OPTIONS } from "../../lib/content/options";
 import {
   countLessons,
   findLesson,
@@ -15,7 +15,9 @@ import {
   stepModule,
 } from "../../lib/content/reorder";
 import type { Lesson, Level, PathDoc } from "../../lib/content/types";
+import { useTopicNames } from "../../lib/topics";
 import { useLoad, useSkeletonGate } from "./hooks";
+import { ImageUpload } from "./image-upload";
 import { AddLessonsModal, LessonIntroModal } from "./path-modals";
 import { ModuleList } from "./path-modules";
 import { PublishModal, RemoveLessonModal, UnpublishModal } from "./path-publish-modals";
@@ -364,8 +366,9 @@ function SettingsPanel({
   doc: PathDoc;
   set: <K extends keyof PathDoc>(key: K, value: PathDoc[K]) => void;
 }) {
+  const topicNames = useTopicNames();
   const topics =
-    doc.topic && !TOPIC_OPTIONS.includes(doc.topic) ? [doc.topic, ...TOPIC_OPTIONS] : TOPIC_OPTIONS;
+    doc.topic && !topicNames.includes(doc.topic) ? [doc.topic, ...topicNames] : topicNames;
   return (
     <section
       aria-labelledby="path-settings"
@@ -423,6 +426,20 @@ function SettingsPanel({
             />
           )}
         </Field>
+        <ImageUpload
+          label="Cover image"
+          value={doc.coverUrl}
+          shape="aspect-[3/1] w-full"
+          disabled={doc.id.startsWith("tmp-")}
+          onSet={async (file) => {
+            const r = await setPathCover(doc.id, file);
+            return r.ok ? { ok: true, data: r.data.coverUrl } : r;
+          }}
+          onRemove={async () => {
+            const r = await removePathCover(doc.id);
+            return r.ok ? { ok: true, data: r.data.coverUrl } : r;
+          }}
+        />
         <hr className="border-0 border-border-soft border-t" />
         <Switch
           checked={doc.showInExplore}

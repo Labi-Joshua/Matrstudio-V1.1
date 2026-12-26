@@ -9,7 +9,7 @@ All routes sit under `/api/me/notifications`: Origin check, security headers, `r
 - `GET /api/me/notifications` -> 200 `{ notifications: [{ id, kind, title, body, href, createdAt, readAt }] }`, newest first, at most 50. `href` is a site path (`/learn/...`) or `null`; `readAt` is `null` while unread.
 - `POST /api/me/notifications/read` body `{ ids?: string[] }` (max 50; omit the body or `ids` for all) -> 200 `{ updated: number }`. Only the caller's unread rows count, so unknown or foreign ids are ignored. `ids: []` updates nothing.
 
-Kinds: `path-reminder`, `new-lesson`, `support-reply`, `report-fixed`, `report-cant-reproduce`.
+Kinds: `path-reminder`, `new-lesson`, `support-reply`, `report-fixed`, `report-cant-reproduce`, plus the review ones written by the admin portal (migration `0016`): `submission-approved`, `submission-changes`, `submission-declined`, `profile-hidden`, `profile-report-actioned`.
 
 ## Error codes
 

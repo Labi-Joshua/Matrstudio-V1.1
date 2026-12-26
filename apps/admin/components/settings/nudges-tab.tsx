@@ -103,6 +103,9 @@ export function NudgesTab({ canEdit, actions, onDirty }: TabProps) {
                 <p className="text-[12px] text-text-tertiary leading-4">
                   For learners who started a path and stopped.
                 </p>
+                <p className="mt-1 text-[12px] text-warning-text leading-4">
+                  These rules are saved, but reminders are not sent automatically yet.
+                </p>
               </div>
               <Switch
                 checked={draft.enabled}

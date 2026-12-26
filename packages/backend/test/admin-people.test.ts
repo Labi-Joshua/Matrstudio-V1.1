@@ -454,7 +454,20 @@ describe("dashboard and metrics", () => {
         ?.value,
     ).toBe(1);
     expect((l.json.series as { current: number[] }).current).toHaveLength(7);
+    // Titles, not slugs: the path's own title once it exists in the catalogue, null (the app falls back) before.
+    expect(
+      ((await as(app, boss, "/metrics/paths")).json.paths as Array<{ title: unknown }>)[0]?.title,
+    ).toBeNull();
+    app.sqlite
+      .prepare(
+        "INSERT INTO paths (id, slug, title, topic, level, created_at, updated_at) VALUES ('p1', 'ux-foundations', 'UX Foundations', 'ui-ux', 'beginner', 1, 1)",
+      )
+      .run();
     const p = await as(app, boss, "/metrics/paths");
+    expect((p.json.paths as Array<{ title: string }>)[0]?.title).toBe("UX Foundations");
+    expect((await as(app, boss, "/metrics/paths/ux-foundations")).json.title).toBe(
+      "UX Foundations",
+    );
     expect((p.json.paths as Array<{ slug: string; started: { value: number } }>)[0]).toMatchObject({
       slug: "ux-foundations",
       started: { value: 1 },

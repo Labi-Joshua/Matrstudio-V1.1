@@ -1,4 +1,4 @@
-import { type ApiResult, adminRequest } from "../api";
+import { type ApiResult, adminRequest, adminUpload } from "../api";
 import {
   parseId,
   parseLinkPreview,
@@ -142,3 +142,14 @@ export const previewPath = (id: string, signal?: AbortSignal) =>
   });
 
 export type { ApiResult };
+
+// Images: the browser sends the file itself (png, jpeg or webp, at most 150 KB).
+const enc = encodeURIComponent;
+export const setPathCover = (id: string, file: Blob) =>
+  adminUpload<PathDoc>(`/paths/${enc(id)}/cover`, file, parsePathDoc);
+export const removePathCover = (id: string) =>
+  adminRequest<PathDoc>("DELETE", `/paths/${enc(id)}/cover`, parsePathDoc);
+export const setResourceThumbnail = (id: string, file: Blob) =>
+  adminUpload<ResourceDetail>(`/resources/${enc(id)}/thumbnail`, file, parseResourceDetail);
+export const removeResourceThumbnail = (id: string) =>
+  adminRequest<ResourceDetail>("DELETE", `/resources/${enc(id)}/thumbnail`, parseResourceDetail);

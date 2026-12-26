@@ -349,7 +349,7 @@ adminReview.post("/submissions/:id/approve", requireAdmin("review_queues", "mana
     c.env,
     sub.user_id,
     {
-      kind: "support-reply",
+      kind: "submission-approved",
       title: "Your resource was approved",
       body: credit
         ? `“${b.title}” is in the library, credited to you.`
@@ -391,7 +391,7 @@ adminReview.post(
       c.env,
       sub.user_id,
       {
-        kind: "support-reply",
+        kind: "submission-changes",
         title: "A change was requested on your resource",
         body: b.message,
         href: "/learn/submit",
@@ -439,7 +439,7 @@ adminReview.post("/submissions/:id/decline", requireAdmin("review_queues", "mana
     c.env,
     sub.user_id,
     {
-      kind: "support-reply",
+      kind: "submission-declined",
       title: "Your resource wasn’t added",
       body: note ?? `We didn’t add it: ${reasonText}`,
       href: "/learn/submit",
@@ -938,7 +938,7 @@ adminReview.post(
       c.env,
       id,
       {
-        kind: "support-reply",
+        kind: "profile-hidden",
         title: "Your public profile was hidden",
         body: b.message,
         href: "/learn/help",
@@ -950,7 +950,7 @@ adminReview.post(
         db,
         reporters.results.map((r) => r.reporter_id),
         {
-          kind: "report-fixed",
+          kind: "profile-report-actioned",
           title: "We took action on the profile you reported",
           body: "Thanks for letting us know.",
           href: "/learn/help",

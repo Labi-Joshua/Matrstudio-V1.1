@@ -23,6 +23,7 @@ import { type AuditEntry, writeAudit } from "../auth/audit";
 import { authError } from "../auth/guard";
 import { hit, LIMITS, windowState } from "../auth/limits";
 import { clientIp, describeDevice } from "../auth/util";
+import { enqueueAuthEmail } from "../queue/auth-email";
 
 // Admin team API (ADMIN-TEAM.md). Mounted at /api/admin/team by routes/admin.ts after requireAccess
 // (lock 1); every route adds lock 2 and an area check through requireAdmin. Writes need admin_team:manage
@@ -354,6 +355,21 @@ adminTeam.put("/:id/roles", ...manage, async (c) => {
     ua: c.req.header("user-agent"),
   });
   if (!done) return notFound(c);
+  // Tell the person (the role change also signed them out everywhere). Never blocks the change.
+  const [newRole, actor] = await Promise.all([
+    c.env.DB.prepare("SELECT name FROM admin_roles WHERE id = ?")
+      .bind(roleId)
+      .first<{ name: string }>(),
+    c.env.DB.prepare("SELECT name FROM admin_users WHERE id = ?")
+      .bind(c.get("admin").id)
+      .first<{ name: string }>(),
+  ]);
+  await enqueueAuthEmail(c.env, {
+    type: "admin-role-changed",
+    to: t.email,
+    role: newRole?.name ?? "a new role",
+    changedBy: actor?.name ?? null,
+  }).catch(() => {});
   return memberResponse(c, t.id);
 });
 

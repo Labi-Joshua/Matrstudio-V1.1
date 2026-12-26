@@ -5,14 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { listResources, type ResourceQuery } from "../../lib/content/api";
 import { durationLabel, metaLine, plural } from "../../lib/content/format";
-import {
-  LEVEL_OPTIONS,
-  labelOf,
-  STATUS_LABEL,
-  TOPIC_OPTIONS,
-  TYPE_OPTIONS,
-} from "../../lib/content/options";
+import { LEVEL_OPTIONS, labelOf, STATUS_LABEL, TYPE_OPTIONS } from "../../lib/content/options";
 import type { ResourceCounts, ResourceRow } from "../../lib/content/types";
+import { useTopicNames } from "../../lib/topics";
 import { AddResourceModal } from "./add-resource-modal";
 import { FixLinkModal } from "./fix-link-modal";
 import { useDebounced, useSkeletonGate } from "./hooks";
@@ -76,6 +71,7 @@ export function StatusBadge({ status }: { status: ResourceRow["status"] }) {
 const usedIn = (n: number) => (n === 0 ? "Library only" : plural(n, "path"));
 
 export function ResourcesList() {
+  const topicNames = useTopicNames();
   const params = useSearchParams();
   const router = useRouter();
   const toast = useToast();
@@ -222,7 +218,7 @@ export function ResourcesList() {
             {({ id }) => (
               <Select id={id} value={topic} onChange={(e) => setTopic(e.target.value)}>
                 <option value="all">All topics</option>
-                {TOPIC_OPTIONS.map((t) => (
+                {topicNames.map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>

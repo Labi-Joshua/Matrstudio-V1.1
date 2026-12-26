@@ -334,6 +334,11 @@ export const NOTIFICATION_KINDS = [
   "support-reply",
   "report-fixed",
   "report-cant-reproduce",
+  "submission-approved",
+  "submission-changes",
+  "submission-declined",
+  "profile-hidden",
+  "profile-report-actioned",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 export const NOTIFICATIONS_LIMIT = 50;
@@ -651,7 +656,7 @@ export type PathErrorBody = {
   message: string;
   retryAfterSeconds?: number;
 };
+export * from "./admin-content";
 export * from "./admin-people";
 export * from "./admin-team";
-export * from "./admin-content";
 export * from "./settings";

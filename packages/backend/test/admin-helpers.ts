@@ -130,6 +130,7 @@ export async function createAdminApp(overrides: Partial<Bindings> = {}) {
   type Opts = {
     method?: string;
     body?: unknown;
+    raw?: Uint8Array;
     cookie?: string;
     as?: string | null; // the Access identity (email); null = no Access token
     origin?: string | null;
@@ -147,6 +148,7 @@ export async function createAdminApp(overrides: Partial<Bindings> = {}) {
     const res = await app.call(path, {
       method: o.method,
       body: o.body,
+      raw: o.raw,
       cookie: o.cookie,
       origin: o.origin === undefined ? ADMIN_ORIGIN : o.origin,
       headers,

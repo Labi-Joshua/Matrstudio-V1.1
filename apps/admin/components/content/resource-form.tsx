@@ -497,7 +497,7 @@ function EditForm({ resource: r }: { resource: ResourceDetail }) {
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
           <RecordFields draft={draft} errors={errors} onChange={change} />
-          <LearnerFields draft={draft} errors={errors} onChange={change} />
+          <LearnerFields draft={draft} errors={errors} onChange={change} resourceId={r.id} />
         </div>
         <LearnerPreview draft={draft} />
       </div>

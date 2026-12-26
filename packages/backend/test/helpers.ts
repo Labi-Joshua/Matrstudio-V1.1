@@ -100,6 +100,8 @@ export function createApp(overrides: Partial<Bindings> = {}) {
   type CallOpts = {
     method?: string;
     body?: unknown;
+    /** A raw request body (an image upload); the content type comes from `headers`. */
+    raw?: Uint8Array;
     cookie?: string;
     origin?: string | null;
     headers?: Record<string, string>;
@@ -114,9 +116,9 @@ export function createApp(overrides: Partial<Bindings> = {}) {
     for (const [k, v] of Object.entries(opts.headers ?? {})) headers.set(k, v);
     const res = await worker.fetch(
       new Request(`https://matrstudio.com${path}`, {
-        method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
+        method: opts.method ?? (opts.body !== undefined || opts.raw ? "POST" : "GET"),
         headers,
-        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        body: opts.raw ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
         redirect: "manual",
       }),
       env,

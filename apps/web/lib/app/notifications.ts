@@ -21,7 +21,12 @@ export type NotificationKind =
   | "curator-declined"
   | "support-reply"
   | "report-fixed"
-  | "report-cant-reproduce";
+  | "report-cant-reproduce"
+  | "submission-approved"
+  | "submission-changes"
+  | "submission-declined"
+  | "profile-hidden"
+  | "profile-report-actioned";
 
 export type NotificationItem = {
   id: string;
@@ -47,7 +52,14 @@ export const FILTER_LABEL: Record<NotificationFilter, string> = {
 
 /** Curator decisions on shared resources are the "Submissions" tab. */
 export function isSubmissionKind(kind: NotificationKind): boolean {
-  return kind === "curator-approved" || kind === "curator-changes" || kind === "curator-declined";
+  return (
+    kind === "curator-approved" ||
+    kind === "curator-changes" ||
+    kind === "curator-declined" ||
+    kind === "submission-approved" ||
+    kind === "submission-changes" ||
+    kind === "submission-declined"
+  );
 }
 
 export function unreadCount(items: readonly NotificationItem[]): number {

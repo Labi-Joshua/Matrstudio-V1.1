@@ -4,6 +4,7 @@ import { audit, type C, invalid, notFound, toCsv } from "../admin/common";
 import { deltaPct, iso, type Period, pct, type ResolvedRange, resolveRange } from "../admin/range";
 import { activeLearners, activeSeries, supportAgg } from "../admin/stats";
 import { type AdminCtx, requireAdmin } from "../auth/admin-guard";
+import { qmarks } from "../content/common";
 
 // GET /api/admin/metrics/{learners,paths,paths/:slug,library,emails,support}?range&from&to
 // GET /api/admin/metrics/:tab/export  (CSV of the same numbers)       Guard: metrics:view
@@ -141,6 +142,31 @@ async function pathAgg(db: D1Database, p: Period): Promise<Map<string, PathAgg>>
   return out;
 }
 
+/** Display names for the metrics screens: path titles by slug, lesson titles (the resource title) by lesson id. */
+async function pathTitles(db: D1Database, slugs: string[]) {
+  const out = new Map<string, string>();
+  if (slugs.length === 0) return out;
+  const rows = await db
+    .prepare(`SELECT slug, title FROM paths WHERE slug IN (${qmarks(slugs.length)})`)
+    .bind(...slugs)
+    .all<{ slug: string; title: string }>();
+  for (const x of rows.results) out.set(x.slug, x.title);
+  return out;
+}
+async function lessonTitles(db: D1Database, ids: string[]) {
+  const out = new Map<string, string>();
+  if (ids.length === 0) return out;
+  const rows = await db
+    .prepare(
+      `SELECT l.id, r.title FROM path_lessons l JOIN resources r ON r.id = l.resource_id
+        WHERE l.id IN (${qmarks(ids.length)})`,
+    )
+    .bind(...ids)
+    .all<{ id: string; title: string }>();
+  for (const x of rows.results) out.set(x.id, x.title);
+  return out;
+}
+
 async function paths(db: D1Database, r: ResolvedRange) {
   const [cur, prev] = await both(r, (p) => pathAgg(db, p));
   const [a, b] = ivl(r.current);
@@ -162,17 +188,24 @@ async function paths(db: D1Database, r: ResolvedRange) {
     const w = worst.get(d.path_slug);
     if (!w || d.n > w.learners) worst.set(d.path_slug, { lessonId: d.lesson_id, learners: d.n });
   }
+  const titles = await pathTitles(db, [...cur.keys()]);
+  const lessonNames = await lessonTitles(
+    db,
+    [...worst.values()].map((w) => w.lessonId),
+  );
   const rows = [...cur.values()]
     .sort((x, y) => y.started - x.started)
     .map((x) => {
       const p = prev.get(x.slug);
+      const w = worst.get(x.slug);
       return {
         slug: x.slug,
+        title: titles.get(x.slug) ?? null,
         started: m(x.started, p?.started ?? 0),
         completed: m(x.completed, p?.completed ?? 0),
         completionRatePct: m(pct(x.completed, x.started), p ? pct(p.completed, p.started) : null),
         avgHoursToFinish: m(x.avgHours, p?.avgHours ?? null),
-        dropOffLesson: worst.get(x.slug) ?? null,
+        dropOffLesson: w ? { ...w, title: lessonNames.get(w.lessonId) ?? null } : null,
       };
     });
   return { paths: rows };
@@ -195,9 +228,15 @@ async function pathDetail(db: D1Database, r: ResolvedRange, slug: string) {
     .bind(slug, a, b)
     .all<{ lesson_id: string; n: number }>();
   const started = c?.started ?? 0;
+  const lessonNames = await lessonTitles(
+    db,
+    lessons.results.map((l) => l.lesson_id),
+  );
+  const titles = await pathTitles(db, [slug]);
   const rows = lessons.results.map((l, i) => ({
     index: i + 1,
     lessonId: l.lesson_id,
+    title: lessonNames.get(l.lesson_id) ?? null,
     learners: l.n,
     pct: pct(l.n, started),
   }));
@@ -213,6 +252,7 @@ async function pathDetail(db: D1Database, r: ResolvedRange, slug: string) {
   }
   return {
     slug,
+    title: titles.get(slug) ?? null,
     stats: {
       started: m(started, p?.started ?? 0),
       completed: m(c?.completed ?? 0, p?.completed ?? 0),
@@ -243,9 +283,22 @@ async function library(db: D1Database, r: ResolvedRange) {
       p.end,
     ),
   );
+  const savedTitles = new Map<string, string>();
+  if (top.results.length > 0) {
+    const ids = top.results.map((x) => x.resource_id);
+    const found = await db
+      .prepare(`SELECT id, title FROM resources WHERE id IN (${qmarks(ids.length)})`)
+      .bind(...ids)
+      .all<{ id: string; title: string }>();
+    for (const x of found.results) savedTitles.set(x.id, x.title);
+  }
   return {
     saves: m(s, sp),
-    mostSaved: top.results.map((x) => ({ resourceId: x.resource_id, saves: x.n })),
+    mostSaved: top.results.map((x) => ({
+      resourceId: x.resource_id,
+      title: savedTitles.get(x.resource_id) ?? null,
+      saves: x.n,
+    })),
     // The learner app does not record opens or searches yet: honest empties, not zeros.
     mostOpened: { available: false, items: [] },
     noResultSearches: { available: false, items: [] },

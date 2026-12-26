@@ -156,7 +156,7 @@ Flow:
    email to equal the admin's email, and sets the real `__Host-ms_admin_session` cookie (fresh step-up, idle 30 min,
    absolute 12 h). Every failure is `401 invalid_ticket`. The page `/handoff` removes the ticket from the address bar first.
 
-Tickets (table `admin_gate_tickets`, migration 0016): 256 random bits, only the SHA-256 hash is stored, spent by one
+Tickets (table `admin_gate_tickets`, migration 0017): 256 random bits, only the SHA-256 hash is stored, spent by one
 conditional `UPDATE ... WHERE used_at IS NULL AND expires_at > now`, so they work once even under parallel requests.
 Challenge 5 minutes, handoff 60 seconds, one live ticket of each kind per admin. The gate never sets a cookie, so a
 learner cookie and an admin cookie stay separate (different name, table and audience).

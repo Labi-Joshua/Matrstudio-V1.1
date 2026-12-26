@@ -112,7 +112,7 @@ zone on the same Cloudflare account. If a record named `admin` already exists, d
 will not overwrite one).
 
 ### 4. Deploy the admin Worker, then switch the pipeline on
-1. Apply nothing by hand: migrations `0005`, `0013` to `0016` are applied by the normal deploy of the API.
+1. Apply nothing by hand: migrations `0005`, `0013` to `0017` are applied by the normal deploy of the API.
 2. `gh auth login`, then `bash scripts/github-admin-enable.sh`. The next run of the Deploy workflow on `main`
    (or Actions > Deploy > Run workflow > target `admin`) builds and deploys the admin Worker and runs
    `smoke.sh admin`. If the smoke test fails the Worker is rolled back automatically.

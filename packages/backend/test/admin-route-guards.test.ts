@@ -22,7 +22,7 @@ const registered = [
 ];
 const url = (p: string) => `/api/admin${p === "/" ? "" : p}`.replace(/:[A-Za-z]+/g, "x");
 
-/** Routes that create or end a session, or serve the invite flow: Access applies, an admin session cannot. */
+/** Routes that create or end a session (sign-in, hand-off from the learner sign-in), or serve the invite flow: Access applies, an admin session cannot. */
 const SESSIONLESS = new Set([
   "POST /sign-in",
   "POST /sign-in/mfa",
@@ -30,6 +30,7 @@ const SESSIONLESS = new Set([
   "GET /invite/check",
   "POST /invite/accept",
   "POST /invite/enrol",
+  "POST /handoff",
 ]);
 /** Routes any signed-in admin may call whatever their role: they carry no area, only the session. */
 const ANY_ROLE = new Set([

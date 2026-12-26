@@ -26,7 +26,7 @@ export function Who() {
   return (
     <section
       aria-labelledby="who-heading"
-      className="bg-bg-fill1 px-5 py-14 md:px-12 xl:px-10 xl:py-24"
+      className="bg-[linear-gradient(to_bottom,var(--color-bg-base),var(--color-bg-fill1)_22%,var(--color-bg-fill1)_78%,var(--color-bg-base))] px-5 py-14 md:px-12 xl:px-10 xl:py-24"
     >
       <div className="mx-auto max-w-[1200px]">
         <div className="mx-auto flex max-w-[704px] flex-col items-center gap-8 text-center">

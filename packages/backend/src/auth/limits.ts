@@ -4,6 +4,11 @@
 export type Limit = { limit: number; windowSec: number };
 
 export const LIMITS = {
+  /** Admin content: URL previews and link checks fetch third-party pages, so they are capped per admin. */
+  adminPreview: { limit: 30, windowSec: 600 },
+  adminTestEmail: { limit: 10, windowSec: 3600 },
+  /** Learner: "report this profile". */
+  profileReportUser: { limit: 10, windowSec: 3600 },
   signinEmail: { limit: 5, windowSec: 900 },
   signinIp: { limit: 20, windowSec: 900 },
   magicEmail: { limit: 5, windowSec: 900 },
@@ -51,8 +56,19 @@ export const LIMITS = {
   adminMfa: { limit: 5, windowSec: 900 },
   /** Invite link checks and acceptance, per IP (the token is unguessable; this stops hammering). */
   adminInviteIp: { limit: 30, windowSec: 900 },
+  /** People admin: reset links per learner and per admin, invites and reminders, exports. */
+  adminResetLinkUser: { limit: 3, windowSec: 3600 },
+  adminResetLinkAdmin: { limit: 30, windowSec: 3600 },
+  adminInvitesAdmin: { limit: 10, windowSec: 3600 },
+  adminExportAdmin: { limit: 20, windowSec: 3600 },
+  adminSupportWrite: { limit: 200, windowSec: 3600 },
   /** One "sign-in paused" email per window per admin. */
   adminPausedNotice: { limit: 1, windowSec: 900 },
+  /** Global search in the portal shell, per admin. */
+  adminSearch: { limit: 120, windowSec: 60 },
+  /** Resending invites and exporting the audit log, per admin. */
+  adminResend: { limit: 10, windowSec: 3600 },
+  adminAuditExport: { limit: 10, windowSec: 3600 },
 } as const satisfies Record<string, Limit>;
 
 /** Progressive delay for wrong 2-step codes: none for the first 2, then 5 s, 10 s, 20 s (cap 60 s). */

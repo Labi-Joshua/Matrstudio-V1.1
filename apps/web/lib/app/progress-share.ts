@@ -7,19 +7,19 @@ import { isCompleted } from "./progress-logic";
 /**
  * Sharing a finished path (Figma "Finish: share achievement") and the "Keep going" picks of the
  * completion card. There is no hosted achievement page or image, so what is shared is the path's
- * public page on the site (the learner's own app pages are private); nothing here invents a link.
+ * home page of the site (the learner's own app pages are private); nothing here invents a link.
  */
 
-/** The public page of the path's topic, which is where anyone can follow the link. */
-export const shareUrl = (path: BrowsePath, siteUrl: string = SITE_URL) =>
-  `${siteUrl}${ROUTES.topic(path.topicSlug)}`;
+/** The site's public home page: the only public page a finished path could point at. */
+export const shareUrl = (_path: BrowsePath, siteUrl: string = SITE_URL) =>
+  `${siteUrl}${ROUTES.home}`;
 
 export const shareText = (path: BrowsePath) => `I finished ${path.title} on Matr Studio.`;
 
 export const linkedInUrl = (url: string) =>
   `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 
-/** The link as the card shows it, without the scheme ("matrstudio.com/paths/product"). */
+/** The link as the card shows it, without the scheme ("matrstudio.com/"). */
 export const displayUrl = (url: string) => url.replace(/^https?:\/\//, "");
 
 export type ShareOutcome = "shared" | "copied" | "cancelled" | "failed";

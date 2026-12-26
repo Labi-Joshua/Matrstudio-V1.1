@@ -15,9 +15,9 @@ const [first, second, third] = SAMPLE_PATHS;
 if (!first || !second || !third) throw new Error("sample paths missing");
 
 describe("share links", () => {
-  it("points at the public topic page, never an invented URL", () => {
-    expect(shareUrl(second, "https://matrstudio.com")).toBe("https://matrstudio.com/paths/product");
-    expect(displayUrl("https://matrstudio.com/paths/product")).toBe("matrstudio.com/paths/product");
+  it("points at the public home page, never an invented URL", () => {
+    expect(shareUrl(second, "https://matrstudio.com")).toBe("https://matrstudio.com/");
+    expect(displayUrl("https://matrstudio.com/")).toBe("matrstudio.com/");
     expect(shareText(second)).toBe("I finished Product Design Essentials on Matr Studio.");
     expect(linkedInUrl("https://matrstudio.com/paths/a b")).toBe(
       "https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fmatrstudio.com%2Fpaths%2Fa%20b",

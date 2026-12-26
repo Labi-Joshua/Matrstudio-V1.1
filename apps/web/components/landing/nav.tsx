@@ -17,7 +17,7 @@ const PILL =
 
 export function Nav() {
   return (
-    <header className="flex h-[88px] items-center px-4 md:px-12 xl:px-10">
+    <header className="enter enter-nav flex h-[88px] items-center px-4 md:px-12 xl:px-10">
       <nav
         aria-label="Main"
         className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between pr-1 pl-1 md:pr-2 md:pl-5"

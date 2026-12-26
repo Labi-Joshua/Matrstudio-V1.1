@@ -16,14 +16,14 @@ export function Hero() {
     <section>
       <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-12 px-5 pt-8 pb-12 md:px-12 md:pt-14 xl:flex-row xl:justify-between xl:gap-10 xl:px-10 xl:pt-28 xl:pb-[72px]">
         <div className="flex w-full flex-col gap-8 xl:w-[640px] xl:shrink-0 xl:gap-10">
-          <h1 className="font-semibold text-[44px] text-text leading-[48px] tracking-[-0.035em] md:text-[64px] md:leading-[70px] xl:text-[76px] xl:leading-[84px]">
+          <h1 className="enter enter-1 font-semibold text-[44px] text-text leading-[48px] tracking-[-0.035em] md:text-[64px] md:leading-[70px] xl:text-[76px] xl:leading-[84px]">
             The collaborative learning hub for product designers.
           </h1>
-          <p className="max-w-[560px] font-medium text-[18px] text-text-secondary leading-7 tracking-[-0.005em] xl:text-[20px] xl:leading-8">
+          <p className="enter enter-2 max-w-[560px] font-medium text-[18px] text-text-secondary leading-7 tracking-[-0.005em] xl:text-[20px] xl:leading-8">
             Free, step-by-step learning paths built from the best videos, articles and docs, plus a
             hand-picked library and a community that shares what works.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="enter enter-3 flex flex-wrap gap-3">
             <Link
               href={ROUTES.signUp}
               className="btn-lift flex h-12 items-center justify-center rounded-full bg-text px-3.5 font-medium text-[16px] text-bg-base leading-6 tracking-[-0.16px]"
@@ -38,7 +38,7 @@ export function Hero() {
             </Link>
           </div>
         </div>
-        <div className="w-full max-w-[680px] xl:w-[680px] xl:shrink-0">
+        <div className="enter enter-image w-full max-w-[680px] xl:w-[680px] xl:shrink-0">
           <img
             src="/images/site/hero-mosaic-light.webp"
             alt=""

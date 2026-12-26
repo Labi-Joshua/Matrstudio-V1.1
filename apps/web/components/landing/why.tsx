@@ -30,7 +30,8 @@ export function Why() {
             id="why-heading"
             className="font-medium text-[36px] text-text leading-[42px] tracking-[-0.035em] md:text-[48px] md:leading-[54px] xl:text-[60px] xl:leading-[68px]"
           >
-            Learning design is hard.<br className="hidden md:block" /> Let’s make it easier.
+            Learning design is hard.
+            <br className="hidden md:block" /> Let’s make it easier.
           </h2>
           <p className="max-w-[620px] text-[17px] text-text-secondary leading-7 tracking-[-0.01em] xl:text-[18px]">
             Matr Studio turns the scattered internet into clear paths, so you spend your time

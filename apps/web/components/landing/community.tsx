@@ -102,11 +102,7 @@ export function Community() {
         <ul className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12 xl:mt-24">
           {TESTIMONIALS.map((t) => (
             <li key={t.name} className="flex flex-col gap-4">
-              <p
-                className="flex gap-0.5 text-[#ffd633]"
-                role="img"
-                aria-label="5 out of 5 stars"
-              >
+              <p className="flex gap-0.5 text-[#ffd633]" role="img" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }, (_, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative stars
                   <StarIcon key={i} />

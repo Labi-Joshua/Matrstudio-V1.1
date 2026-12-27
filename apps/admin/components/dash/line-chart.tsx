@@ -4,8 +4,8 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useId, useState } fro
 import { linePath, niceScale, xAt } from "../../lib/dash/chart-math";
 import { formatCount } from "../../lib/dash/format";
 import type { Series } from "../../lib/dash/types";
-import { EmptyNote, FOCUS } from "./ui";
 import { ChartIcon } from "./icons";
+import { EmptyNote, FOCUS } from "./ui";
 
 const HEIGHT = 220;
 const PAD = { top: 12, right: 12, bottom: 28, left: 44 };

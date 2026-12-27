@@ -2,13 +2,13 @@
 
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import {
-  WEEKDAYS,
-  WEEKDAY_NAMES,
   addMonths,
   monthGrid,
   monthOf,
   monthTitle,
   shiftDay,
+  WEEKDAY_NAMES,
+  WEEKDAYS,
 } from "../../lib/dash/calendar";
 import { useModalSurface } from "../../lib/dash/hooks";
 import {

@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { ApiFailure, ApiResult } from "../api";
-import { DEFAULT_RANGE, type DashRange, parseRangeSearch, rangeQuery } from "./range";
+import { type DashRange, DEFAULT_RANGE, parseRangeSearch, rangeQuery } from "./range";
 
 /** A skeleton waits this long before showing, so fast responses never flash one. */
 export const SKELETON_DELAY_MS = 150;

@@ -16,5 +16,6 @@ const counter = Buffer.alloc(8);
 counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
 const h = createHmac("sha1", Buffer.from(bytes)).update(counter).digest();
 const o = (h[19] ?? 0) & 15;
-const n = (((h[o] ?? 0) & 0x7f) << 24) | ((h[o + 1] ?? 0) << 16) | ((h[o + 2] ?? 0) << 8) | (h[o + 3] ?? 0);
+const n =
+  (((h[o] ?? 0) & 0x7f) << 24) | ((h[o + 1] ?? 0) << 16) | ((h[o + 2] ?? 0) << 8) | (h[o + 3] ?? 0);
 console.log(String(n % 1_000_000).padStart(6, "0"));

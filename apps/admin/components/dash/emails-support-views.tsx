@@ -6,7 +6,7 @@ import type { EmailsMetrics, SupportMetrics } from "../../lib/dash/types";
 import { BarRows, BarRowsSkeleton } from "./bar-rows";
 import { MetricsTabPage } from "./metrics-page";
 import { StatGrid, StatGridSkeleton } from "./stats";
-import { TD, TH, TableShell, TableSkeleton } from "./table";
+import { TableShell, TableSkeleton, TD, TH } from "./table";
 import { Bar, Card, CardHeader } from "./ui";
 
 const rate = (v: number | null) => (v === null ? "—" : formatPercent(v));
